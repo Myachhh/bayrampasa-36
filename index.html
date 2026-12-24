@@ -1,1 +1,1430 @@
-<h1>Bayrampasa 36</h1>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bayrampaşa 36 — Minimalist Otobüs</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background: #E8B454;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Glassy minimalist HUD */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hud-card {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(24, 20, 18, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFF8EB;
+      border: 1px solid rgba(255, 240, 200, 0.16);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    }
+    .line-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 9px;
+      background: #F4B942;
+      color: #261808;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .stop-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      min-width: 140px;
+    }
+    .stop-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 240, 200, 0.7);
+    }
+    .stop-name {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+    .stop-meta {
+      font-size: 11px;
+      color: #F4B942;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-controls {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 240, 200, 0.18);
+      background: rgba(24, 20, 18, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFF8EB;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .pill-btn:hover { background: rgba(40, 32, 26, 0.85); }
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn.active {
+      background: #F4B942;
+      color: #261808;
+      border-color: #F4B942;
+    }
+
+    .time-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: rgba(24, 20, 18, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFF8EB;
+      border: 1px solid rgba(255, 240, 200, 0.18);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .time-box input[type="range"] {
+      width: 82px;
+      accent-color: #F4B942;
+      cursor: pointer;
+    }
+
+    /* Subtle banner message */
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(24, 20, 18, 0.86);
+      color: #FFF8EB;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(244, 185, 66, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 15;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Bottom controls bar */
+    .hud-bottom {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .dash-card {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(24, 20, 18, 0.74);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFF8EB;
+      border: 1px solid rgba(255, 240, 200, 0.16);
+      min-width: 145px;
+    }
+    .speed-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .speed-val {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: #F4B942;
+    }
+    .speed-unit {
+      font-size: 11px;
+      color: rgba(255, 240, 200, 0.7);
+      font-weight: 600;
+    }
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 240, 200, 0.18);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: #F4B942;
+      transition: width 0.2s ease;
+    }
+    .mini-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: rgba(255, 240, 200, 0.78);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pedal-group {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .action-btn {
+      height: 58px;
+      min-width: 78px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 240, 200, 0.22);
+      background: rgba(24, 20, 18, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFF8EB;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+    .action-btn span.key {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.65;
+      letter-spacing: 0.02em;
+    }
+    .action-btn.gas {
+      background: rgba(235, 168, 52, 0.9);
+      color: #241606;
+      border-color: #FFD166;
+    }
+    .action-btn.gas.pressed {
+      transform: scale(0.94);
+      background: #FFD166;
+    }
+    .action-btn.brake.pressed {
+      transform: scale(0.94);
+      background: #D95338;
+      border-color: #FF8A70;
+    }
+    .action-btn.door.ready {
+      background: #3CA374;
+      border-color: #7AE2B3;
+      color: #FFFFFF;
+      animation: pulseDoor 1.1s infinite ease-in-out;
+    }
+    .action-btn.door.open {
+      background: #2C7A58;
+      border-color: #7AE2B3;
+      color: #FFFFFF;
+    }
+    @keyframes pulseDoor {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(122, 226, 179, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(122, 226, 179, 0); }
+    }
+
+    /* Prototype badge */
+    .proto-tag {
+      position: fixed;
+      bottom: 80px;
+      left: 14px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: rgba(24, 20, 18, 0.55);
+      background: rgba(255, 248, 235, 0.42);
+      padding: 3px 8px;
+      border-radius: 99px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Start / End overlay modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 14, 0.56);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    .overlay.hidden { display: none; }
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: #231C17;
+      color: #FFF6E6;
+      border: 1px solid rgba(244, 185, 66, 0.35);
+      border-radius: 22px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+    .modal-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: #F4B942;
+      color: #241606;
+      font-weight: 800;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+    .modal h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .modal p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 246, 230, 0.8);
+      margin-bottom: 18px;
+    }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: rgba(255, 246, 230, 0.06);
+      border: 1px solid rgba(255, 246, 230, 0.1);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+    .stat-box .num {
+      font-size: 18px;
+      font-weight: 800;
+      color: #F4B942;
+    }
+    .stat-box .lbl {
+      font-size: 10px;
+      color: rgba(255, 246, 230, 0.65);
+      margin-top: 2px;
+    }
+    .start-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      border: none;
+      background: #F4B942;
+      color: #241606;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .start-btn:hover { filter: brightness(1.06); }
+    .start-btn:active { transform: scale(0.98); }
+
+    @media (max-width: 600px) {
+      .hud-top { top: 8px; left: 8px; right: 8px; }
+      .hud-card { padding: 6px 10px; gap: 8px; }
+      .stop-name { max-width: 145px; font-size: 13px; }
+      .time-box input[type="range"] { width: 64px; }
+      .dash-card { min-width: 118px; padding: 8px 10px; }
+      .speed-val { font-size: 22px; }
+      .action-btn { height: 52px; min-width: 64px; padding: 0 11px; font-size: 12px; }
+      .proto-tag { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="hud-top">
+    <div class="hud-card">
+      <div class="line-badge">36</div>
+      <div class="stop-info">
+        <span class="stop-label">Sıradaki Durak</span>
+        <span class="stop-name" id="nextStopName">500 Evler</span>
+        <span class="stop-meta" id="nextStopMeta">Başlangıç · 1/17</span>
+      </div>
+    </div>
+
+    <div class="hud-controls">
+      <div class="time-box" title="Günün saati">
+        <span id="timeLabel">08:00</span>
+        <input id="timeSlider" type="range" min="0" max="1439" value="480" aria-label="Günün saati" />
+      </div>
+      <button class="pill-btn" id="camBtn" type="button">Kamera: Sabit</button>
+      <button class="pill-btn" id="muteBtn" type="button">Ses: Açık</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="proto-tag">v1 Prototip · Şematik Bayrampaşa Koridoru (OSM sonraki adım)</div>
+
+  <div class="hud-bottom">
+    <div class="dash-card">
+      <div class="speed-row">
+        <span class="speed-val" id="speedVal">0</span>
+        <span class="speed-unit">km/s</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="mini-stats">
+          <span id="stopCounter">0/17 durak</span>
+          <span id="paxCount">0 yolcu</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pedal-group">
+      <button class="action-btn brake" id="btnBrake" type="button">
+        <span>FREN</span>
+        <span class="key">↓ / S</span>
+      </button>
+      <button class="action-btn door" id="btnDoor" type="button">
+        <span id="doorBtnText">KAPI</span>
+        <span class="key">BOŞLUK</span>
+      </button>
+      <button class="action-btn gas" id="btnGas" type="button">
+        <span>GAZ</span>
+        <span class="key">↑ / W</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Start Modal -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <div class="modal-badge">36 · BAYRAMPAŞA</div>
+      <h1>İlk Sürüş Prototipi</h1>
+      <p>
+        500 Evler'den Bayrampaşa'ya kadar 17 duraklık minimalist hat.
+        <strong>W / ↑</strong> ile gaz ver, <strong>S / ↓</strong> ile fren yap,
+        durağa gelince <strong>BOŞLUK</strong> ile kapıları aç.
+        Üstteki kaydırıcıyla sabah–gece renk geçişini deneyebilirsin.
+      </p>
+      <button class="start-btn" id="startBtn" type="button">Sefere Başla</button>
+    </div>
+  </div>
+
+  <!-- Finish Modal -->
+  <div class="overlay hidden" id="finishOverlay">
+    <div class="modal">
+      <div class="modal-badge">SEFER TAMAMLANDI</div>
+      <h1>Bayrampaşa Son Durak</h1>
+      <p>36 hattının Bayrampaşa kesitini tamamladın.</p>
+      <div class="modal-grid">
+        <div class="stat-box">
+          <div class="num" id="statStops">17/17</div>
+          <div class="lbl">Hizmet Durak</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statPax">0</div>
+          <div class="lbl">Taşınan Yolcu</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statTime">00:00</div>
+          <div class="lbl">Süre</div>
+        </div>
+      </div>
+      <button class="start-btn" id="restartBtn" type="button">Yeni Sefer</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ---------- Verified 17 Bayrampasa stops on IETT line 36 (GOP Yeni Mahalle Metro -> Aksaray Ring) ----------
+      const STOP_NAMES = [
+        '500 Evler',
+        'Taşköprü',
+        'Barbaros Hayrettinpaşa Mah.',
+        'Poligon Caddesi',
+        'Ali Fuat Başgil',
+        'Barbaros Sokak',
+        'Bosna Çukurçeşme',
+        'Çukurçeşme Caddesi',
+        'Sağmalcılar Anadolu Lisesi',
+        'Bereç',
+        'Alperenler',
+        'Uluyol Caddesi',
+        'Uluyol',
+        'Tuna Anadolu Lisesi',
+        'Bayrampaşa Yeşil Camii',
+        'Kadife',
+        'Bayrampaşa'
+      ];
+
+      // ---------- Color Palettes (Warm yellow-orange morning -> midday -> sunset -> night) ----------
+      const PALETTES = [
+        { min: 0,    ground: '#1B2030', building: '#121622', buildingEdge: '#252C42', road: '#2F364C', roadMinor: '#262C3F', park: '#1C2926', route: '#F4B942', isNight: true },
+        { min: 300,  ground: '#2D2842', building: '#1F1B30', buildingEdge: '#3B3454', road: '#3F3B52', roadMinor: '#353147', park: '#2A3336', route: '#F4B942', isNight: true },
+        { min: 420,  ground: '#F2BE63', building: '#CC6E26', buildingEdge: '#B25818', road: '#6B6762', roadMinor: '#847E75', park: '#D5B052', route: '#FFD875', isNight: false }, // Morning
+        { min: 540,  ground: '#F5CA72', building: '#D4782A', buildingEdge: '#BA621B', road: '#726E68', roadMinor: '#8D877E', park: '#D9BC62', route: '#FFF0C2', isNight: false },
+        { min: 780,  ground: '#F4DFA6', building: '#CF843A', buildingEdge: '#B56E29', road: '#6E7075', roadMinor: '#8C8D8F', park: '#CBD08A', route: '#F4A236', isNight: false }, // Midday
+        { min: 1080, ground: '#E49052', building: '#AD4D26', buildingEdge: '#903A19', road: '#564E50', roadMinor: '#6E625D', park: '#BC844B', route: '#FFD166', isNight: false }, // Sunset
+        { min: 1200, ground: '#4A3142', building: '#2E1E2B', buildingEdge: '#5B3C4E', road: '#3F3542', roadMinor: '#382E3A', park: '#3B323A', route: '#F4B942', isNight: true },
+        { min: 1320, ground: '#1E2438', building: '#131826', buildingEdge: '#28304A', road: '#31384F', roadMinor: '#272E42', park: '#1D2B2A', route: '#F4B942', isNight: true },
+        { min: 1440, ground: '#1B2030', building: '#121622', buildingEdge: '#252C42', road: '#2F364C', roadMinor: '#262C3F', park: '#1C2926', route: '#F4B942', isNight: true }
+      ];
+
+      function hexToRgb(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      function lerpColor(a, b, t) {
+        const ca = hexToRgb(a), cb = hexToRgb(b);
+        const r = Math.round(ca[0] + (cb[0] - ca[0]) * t);
+        const g = Math.round(ca[1] + (cb[1] - ca[1]) * t);
+        const bl = Math.round(ca[2] + (cb[2] - ca[2]) * t);
+        return `rgb(${r},${g},${bl})`;
+      }
+      function getPalette(minutes) {
+        let i = 0;
+        while (i < PALETTES.length - 1 && PALETTES[i + 1].min <= minutes) i++;
+        const p1 = PALETTES[i];
+        const p2 = PALETTES[Math.min(i + 1, PALETTES.length - 1)];
+        const span = Math.max(1, p2.min - p1.min);
+        const t = Math.max(0, Math.min(1, (minutes - p1.min) / span));
+        const nightAlpha = Math.max(0, Math.min(1, (p1.isNight ? (1 - t) : 0) + (p2.isNight ? t : 0)));
+        return {
+          ground: lerpColor(p1.ground, p2.ground, t),
+          building: lerpColor(p1.building, p2.building, t),
+          buildingEdge: lerpColor(p1.buildingEdge, p2.buildingEdge, t),
+          road: lerpColor(p1.road, p2.road, t),
+          roadMinor: lerpColor(p1.roadMinor, p2.roadMinor, t),
+          park: lerpColor(p1.park, p2.park, t),
+          route: lerpColor(p1.route, p2.route, t),
+          nightAlpha
+        };
+      }
+
+      // ---------- Deterministic PRNG for procedural Bayrampasa-style city grid ----------
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = mulberry32(3634);
+
+      // ---------- Build schematic Bayrampasa corridor (smooth spline with 17 stops) ----------
+      const controlPoints = [
+        { x: 0,    y: 0 },
+        { x: 180,  y: 260 },
+        { x: 90,   y: 590 },
+        { x: 240,  y: 880 },
+        { x: 520,  y: 1120 },
+        { x: 640,  y: 1460 },
+        { x: 470,  y: 1790 },
+        { x: 610,  y: 2120 },
+        { x: 890,  y: 2380 },
+        { x: 950,  y: 2740 },
+        { x: 760,  y: 3060 },
+        { x: 980,  y: 3390 },
+        { x: 1210, y: 3680 },
+        { x: 1110, y: 4030 },
+        { x: 1320, y: 4370 },
+        { x: 1490, y: 4700 },
+        { x: 1420, y: 5050 }
+      ];
+
+      function catmullRom(p0, p1, p2, p3, t) {
+        const t2 = t * t, t3 = t2 * t;
+        return {
+          x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+          y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
+        };
+      }
+
+      const routePoints = [];
+      const cumDist = [0];
+      const SAMPLES_PER_SEG = 26;
+      for (let i = 0; i < controlPoints.length - 1; i++) {
+        const p0 = controlPoints[Math.max(0, i - 1)];
+        const p1 = controlPoints[i];
+        const p2 = controlPoints[i + 1];
+        const p3 = controlPoints[Math.min(controlPoints.length - 1, i + 2)];
+        const startJ = i === 0 ? 0 : 1;
+        for (let j = startJ; j <= SAMPLES_PER_SEG; j++) {
+          const pt = catmullRom(p0, p1, p2, p3, j / SAMPLES_PER_SEG);
+          if (routePoints.length > 0) {
+            const prev = routePoints[routePoints.length - 1];
+            cumDist.push(cumDist[cumDist.length - 1] + Math.hypot(pt.x - prev.x, pt.y - prev.y));
+          }
+          routePoints.push(pt);
+        }
+      }
+      const totalLength = cumDist[cumDist.length - 1];
+
+      function sampleRoute(dist) {
+        const d = Math.max(0, Math.min(totalLength, dist));
+        let lo = 0, hi = cumDist.length - 1;
+        while (lo < hi - 1) {
+          const mid = (lo + hi) >> 1;
+          if (cumDist[mid] <= d) lo = mid; else hi = mid;
+        }
+        const segLen = Math.max(0.0001, cumDist[hi] - cumDist[lo]);
+        const t = (d - cumDist[lo]) / segLen;
+        const a = routePoints[lo], b = routePoints[hi];
+        return {
+          x: a.x + (b.x - a.x) * t,
+          y: a.y + (b.y - a.y) * t,
+          angle: Math.atan2(b.y - a.y, b.x - a.x)
+        };
+      }
+
+      // Place 17 stops evenly along the corridor
+      const stops = STOP_NAMES.map((name, idx) => {
+        const dist = idx === 0
+          ? 20
+          : (idx === STOP_NAMES.length - 1 ? totalLength - 55 : (idx / (STOP_NAMES.length - 1)) * (totalLength - 75) + 20);
+        const pos = sampleRoute(dist);
+        return {
+          index: idx,
+          name,
+          dist,
+          x: pos.x,
+          y: pos.y,
+          angle: pos.angle,
+          waiting: idx === STOP_NAMES.length - 1 ? 0 : 2 + Math.floor(rand() * 7),
+          served: false
+        };
+      });
+
+      // Generate side streets, parks & building footprints along the corridor
+      const minorRoads = [];
+      const parks = [];
+      const buildings = [];
+
+      function distToRouteSq(px, py) {
+        let minSq = Infinity;
+        for (let i = 0; i < routePoints.length; i += 2) {
+          const dx = px - routePoints[i].x;
+          const dy = py - routePoints[i].y;
+          const sq = dx * dx + dy * dy;
+          if (sq < minSq) minSq = sq;
+        }
+        return minSq;
+      }
+
+      // Cross streets branching naturally off the main corridor
+      for (let d = 90; d < totalLength - 60; d += 140 + rand() * 110) {
+        const s = sampleRoute(d);
+        const nx = -Math.sin(s.angle);
+        const ny = Math.cos(s.angle);
+        const lenL = 240 + rand() * 340;
+        const lenR = 240 + rand() * 340;
+        const jitter = (rand() - 0.5) * 0.28;
+        const cAngle = s.angle + Math.PI / 2 + jitter;
+        const dx = Math.cos(cAngle), dy = Math.sin(cAngle);
+        minorRoads.push({
+          x1: s.x - dx * lenL,
+          y1: s.y - dy * lenL,
+          x2: s.x + dx * lenR,
+          y2: s.y + dy * lenR,
+          w: rand() > 0.65 ? 24 : 15
+        });
+        // Add occasional small park patch near a cross street
+        if (rand() > 0.68) {
+          const side = rand() > 0.5 ? 1 : -1;
+          const px = s.x + nx * side * (120 + rand() * 150);
+          const py = s.y + ny * side * (120 + rand() * 150);
+          parks.push({
+            x: px, y: py,
+            w: 90 + rand() * 90,
+            h: 65 + rand() * 75,
+            angle: s.angle + (rand() - 0.5) * 0.4
+          });
+        }
+      }
+
+      // Building footprints tightly packed on both sides of the corridor
+      for (let d = -80; d < totalLength + 120; d += 58) {
+        const s = sampleRoute(Math.max(0, Math.min(totalLength, d)));
+        const nx = -Math.sin(s.angle);
+        const ny = Math.cos(s.angle);
+        for (const side of [-1, 1]) {
+          for (let row = 0; row < 4; row++) {
+            const offset = 74 + row * (74 + rand() * 24) + (rand() - 0.5) * 18;
+            const along = (rand() - 0.5) * 32;
+            const bx = s.x + nx * side * offset + Math.cos(s.angle) * along;
+            const by = s.y + ny * side * offset + Math.sin(s.angle) * along;
+            const bw = 34 + rand() * 44;
+            const bh = 28 + rand() * 38;
+            if (distToRouteSq(bx, by) < (64 * 64)) continue;
+            // Avoid overlapping parks
+            let inPark = false;
+            for (const pk of parks) {
+              if (Math.hypot(bx - pk.x, by - pk.y) < Math.max(pk.w, pk.h) * 0.62) {
+                inPark = true; break;
+              }
+            }
+            if (inPark) continue;
+            buildings.push({
+              x: bx, y: by, w: bw, h: bh,
+              angle: s.angle + (rand() - 0.5) * 0.14
+            });
+          }
+        }
+      }
+
+      // ---------- Web Audio Synth (engine hum, air brake, door hiss, stop chime) ----------
+      let audioCtx = null;
+      let engineOsc = null;
+      let engineGain = null;
+      let muted = false;
+
+      function initAudio() {
+        if (audioCtx) {
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          return;
+        }
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+          engineOsc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          engineGain = audioCtx.createGain();
+          engineOsc.type = 'sawtooth';
+          engineOsc.frequency.value = 52;
+          filter.type = 'lowpass';
+          filter.frequency.value = 160;
+          engineGain.gain.value = 0;
+          engineOsc.connect(filter);
+          filter.connect(engineGain);
+          engineGain.connect(audioCtx.destination);
+          engineOsc.start();
+        } catch (e) {
+          audioCtx = null;
+        }
+      }
+
+      function playAirHiss(duration = 0.28, vol = 0.09) {
+        if (muted || !audioCtx) return;
+        const len = Math.floor(audioCtx.sampleRate * duration);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1800;
+        bp.Q.value = 1.1;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        g.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(audioCtx.destination);
+        src.start();
+      }
+
+      function playChime() {
+        if (muted || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const notes = [587.33, 440.0]; // D5 -> A4 soft transit chime
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.001, now + idx * 0.16);
+          g.gain.linearRampToValueAtTime(0.09, now + idx * 0.16 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.42);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.45);
+        });
+      }
+
+      // ---------- Game State ----------
+      const state = {
+        started: false,
+        finished: false,
+        dist: 20,           // Distance along route in world px
+        speed: 0,           // World px/sec
+        maxSpeed: 215,      // ~55 km/h scale
+        doorOpen: false,
+        doorAnim: 0,        // 0 closed -> 1 open
+        doorTimer: 0,
+        pax: 0,
+        totalPaxCarried: 0,
+        currentStopIdx: 0,  // Next unserved stop index
+        servedCount: 0,
+        elapsed: 0,
+        timeOfDay: 480,     // 08:00 default (warm yellow-orange morning)
+        rotateCam: false,
+        camX: 0,
+        camY: 0,
+        camAngle: 0,
+        chimePlayedIdx: -1,
+        gas: false,
+        brake: false
+      };
+
+      const startPos = sampleRoute(state.dist);
+      state.camX = startPos.x;
+      state.camY = startPos.y;
+      state.camAngle = startPos.angle;
+
+      // ---------- DOM refs ----------
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const nextStopNameEl = document.getElementById('nextStopName');
+      const nextStopMetaEl = document.getElementById('nextStopMeta');
+      const timeLabelEl = document.getElementById('timeLabel');
+      const timeSlider = document.getElementById('timeSlider');
+      const camBtn = document.getElementById('camBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const speedValEl = document.getElementById('speedVal');
+      const progressFillEl = document.getElementById('progressFill');
+      const stopCounterEl = document.getElementById('stopCounter');
+      const paxCountEl = document.getElementById('paxCount');
+      const btnGas = document.getElementById('btnGas');
+      const btnBrake = document.getElementById('btnBrake');
+      const btnDoor = document.getElementById('btnDoor');
+      const doorBtnText = document.getElementById('doorBtnText');
+      const toastEl = document.getElementById('toast');
+      const startOverlay = document.getElementById('startOverlay');
+      const finishOverlay = document.getElementById('finishOverlay');
+      const startBtn = document.getElementById('startBtn');
+      const restartBtn = document.getElementById('restartBtn');
+      const statStops = document.getElementById('statStops');
+      const statPax = document.getElementById('statPax');
+      const statTime = document.getElementById('statTime');
+
+      let toastTimer = null;
+      function showToast(msg, ms = 1900) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+      }
+
+      function formatClock(totalMin) {
+        const h = Math.floor(totalMin / 60) % 24;
+        const m = Math.floor(totalMin % 60);
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+
+      function formatDuration(sec) {
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // ---------- Stop helper ----------
+      function getNearbyStop() {
+        let best = null;
+        let bestDist = Infinity;
+        for (const s of stops) {
+          const d = Math.abs(state.dist - s.dist);
+          if (d < bestDist) {
+            bestDist = d;
+            best = s;
+          }
+        }
+        return best && bestDist <= 58 ? { stop: best, dist: bestDist } : null;
+      }
+
+      function toggleDoor() {
+        if (!state.started || state.finished) return;
+        initAudio();
+        if (state.speed > 10) {
+          showToast('Kapıyı açmak için önce otobüsü durdur');
+          return;
+        }
+        const near = getNearbyStop();
+        if (!state.doorOpen) {
+          if (!near) {
+            showToast('Bir durağın sarı cebinde durmalısın');
+            return;
+          }
+          state.doorOpen = true;
+          playAirHiss(0.32, 0.11);
+          const s = near.stop;
+          if (!s.served) {
+            s.served = true;
+            state.servedCount++;
+            // Passengers alight & board
+            const alight = s.index === stops.length - 1
+              ? state.pax
+              : Math.min(state.pax, Math.floor(rand() * 4));
+            const board = s.index === stops.length - 1 ? 0 : s.waiting;
+            s.waiting = 0;
+            state.pax = Math.max(0, state.pax - alight + board);
+            state.totalPaxCarried += board;
+
+            if (s.index === stops.length - 1) {
+              showToast(`Son durak: ${s.name} — Sefer bitti!`);
+              setTimeout(finishTrip, 900);
+            } else {
+              showToast(`${s.name}: +${board} indi/bindi (${alight} indi)`);
+              state.currentStopIdx = Math.min(stops.length - 1, s.index + 1);
+            }
+          } else {
+            showToast(`${s.name} — Kapılar açık`);
+          }
+        } else {
+          state.doorOpen = false;
+          playAirHiss(0.24, 0.08);
+        }
+        updateHud();
+      }
+
+      function finishTrip() {
+        state.finished = true;
+        state.gas = false;
+        state.brake = false;
+        state.speed = 0;
+        statStops.textContent = `${state.servedCount}/${stops.length}`;
+        statPax.textContent = String(state.totalPaxCarried);
+        statTime.textContent = formatDuration(state.elapsed);
+        finishOverlay.classList.remove('hidden');
+        if (engineGain && audioCtx) {
+          engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+        }
+      }
+
+      function resetGame() {
+        state.finished = false;
+        state.started = true;
+        state.dist = 20;
+        state.speed = 0;
+        state.doorOpen = false;
+        state.doorAnim = 0;
+        state.pax = 0;
+        state.totalPaxCarried = 0;
+        state.currentStopIdx = 0;
+        state.servedCount = 0;
+        state.elapsed = 0;
+        state.chimePlayedIdx = -1;
+        state.gas = false;
+        state.brake = false;
+        stops.forEach((s, idx) => {
+          s.served = false;
+          s.waiting = idx === stops.length - 1 ? 0 : 2 + Math.floor(rand() * 7);
+        });
+        const pos = sampleRoute(state.dist);
+        state.camX = pos.x;
+        state.camY = pos.y;
+        state.camAngle = pos.angle;
+        startOverlay.classList.add('hidden');
+        finishOverlay.classList.add('hidden');
+        initAudio();
+        showToast('500 Evler durağında kapıyı açıp yolcuları al!');
+        updateHud();
+      }
+
+      // ---------- Input bindings ----------
+      function bindHold(btn, prop) {
+        const down = (e) => {
+          e.preventDefault();
+          initAudio();
+          state[prop] = true;
+          btn.classList.add('pressed');
+        };
+        const up = (e) => {
+          e.preventDefault();
+          state[prop] = false;
+          btn.classList.remove('pressed');
+        };
+        btn.addEventListener('pointerdown', down);
+        btn.addEventListener('pointerup', up);
+        btn.addEventListener('pointercancel', up);
+        btn.addEventListener('pointerleave', up);
+      }
+      bindHold(btnGas, 'gas');
+      bindHold(btnBrake, 'brake');
+
+      btnDoor.addEventListener('click', toggleDoor);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat && e.code === 'Space') return;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+          initAudio(); state.gas = true; btnGas.classList.add('pressed');
+        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+          initAudio(); state.brake = true; btnBrake.classList.add('pressed');
+        } else if (e.code === 'Space' || e.code === 'KeyE') {
+          e.preventDefault();
+          toggleDoor();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+          state.gas = false; btnGas.classList.remove('pressed');
+        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+          state.brake = false; btnBrake.classList.remove('pressed');
+        }
+      });
+
+      timeSlider.addEventListener('input', () => {
+        state.timeOfDay = Number(timeSlider.value);
+        timeLabelEl.textContent = formatClock(state.timeOfDay);
+      });
+
+      camBtn.addEventListener('click', () => {
+        state.rotateCam = !state.rotateCam;
+        camBtn.textContent = state.rotateCam ? 'Kamera: Dönen' : 'Kamera: Sabit';
+        camBtn.classList.toggle('active', state.rotateCam);
+      });
+
+      muteBtn.addEventListener('click', () => {
+        initAudio();
+        muted = !muted;
+        muteBtn.textContent = muted ? 'Ses: Kapalı' : 'Ses: Açık';
+        muteBtn.classList.toggle('active', muted);
+        if (muted && engineGain && audioCtx) {
+          engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+        }
+      });
+
+      startBtn.addEventListener('click', resetGame);
+      restartBtn.addEventListener('click', resetGame);
+
+      // ---------- HUD Update ----------
+      function updateHud() {
+        const kmh = Math.round(state.speed * 0.26);
+        speedValEl.textContent = String(kmh);
+        const pct = Math.max(0, Math.min(100, (state.dist / totalLength) * 100));
+        progressFillEl.style.width = `${pct.toFixed(1)}%`;
+        stopCounterEl.textContent = `${state.servedCount}/${stops.length} durak`;
+        paxCountEl.textContent = `${state.pax} yolcu`;
+
+        const targetStop = stops[state.currentStopIdx];
+        if (targetStop) {
+          nextStopNameEl.textContent = targetStop.name;
+          const distM = Math.max(0, Math.round((targetStop.dist - state.dist) * 1.4));
+          nextStopMetaEl.textContent = distM <= 18
+            ? `Duraktasın · ${targetStop.index + 1}/${stops.length}`
+            : `${distM} m · ${targetStop.index + 1}/${stops.length}`;
+        }
+
+        const near = getNearbyStop();
+        const canOpen = Boolean(near && state.speed <= 10 && !state.doorOpen);
+        btnDoor.classList.toggle('ready', canOpen);
+        btnDoor.classList.toggle('open', state.doorOpen);
+        doorBtnText.textContent = state.doorOpen ? 'KAPAT' : (canOpen ? 'AÇ' : 'KAPI');
+      }
+
+      // ---------- Simulation Loop ----------
+      let lastTs = performance.now();
+
+      function update(dt) {
+        if (!state.started || state.finished) return;
+        state.elapsed += dt;
+
+        // Smooth door animation
+        const targetDoor = state.doorOpen ? 1 : 0;
+        state.doorAnim += (targetDoor - state.doorAnim) * Math.min(1, dt * 8);
+
+        // Bus longitudinal physics (heavy vehicle feel)
+        const accel = 98;       // Gentle takeoff
+        const brakeDecel = 195; // Strong hydraulic brake
+        const drag = 36;        // Rolling friction / coasting
+
+        if (state.doorOpen) {
+          state.speed = 0;
+        } else if (state.gas && !state.brake) {
+          state.speed = Math.min(state.maxSpeed, state.speed + accel * dt);
+        } else if (state.brake) {
+          state.speed = Math.max(0, state.speed - brakeDecel * dt);
+        } else {
+          state.speed = Math.max(0, state.speed - drag * dt);
+        }
+
+        state.dist = Math.min(totalLength - 40, state.dist + state.speed * dt);
+        if (state.dist >= totalLength - 41 && state.speed > 0) {
+          state.speed = 0;
+        }
+
+        // Next stop chime when approaching within ~135m
+        const nextStop = stops[state.currentStopIdx];
+        if (nextStop && !nextStop.served && state.chimePlayedIdx !== nextStop.index) {
+          if (state.dist >= nextStop.dist - 170 && state.dist < nextStop.dist + 20) {
+            state.chimePlayedIdx = nextStop.index;
+            playChime();
+          }
+        }
+
+        // Engine sound modulation
+        if (engineOsc && engineGain && audioCtx) {
+          if (muted) {
+            engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.06);
+          } else {
+            const ratio = state.speed / state.maxSpeed;
+            engineOsc.frequency.setTargetAtTime(48 + ratio * 74, audioCtx.currentTime, 0.08);
+            engineGain.gain.setTargetAtTime(0.018 + ratio * 0.036, audioCtx.currentTime, 0.08);
+          }
+        }
+
+        // Camera smooth follow
+        const pos = sampleRoute(state.dist);
+        const lookAhead = 35 + (state.speed / state.maxSpeed) * 70;
+        const targetX = pos.x + Math.cos(pos.angle) * lookAhead * 0.45;
+        const targetY = pos.y + Math.sin(pos.angle) * lookAhead * 0.45;
+        state.camX += (targetX - state.camX) * Math.min(1, dt * 6);
+        state.camY += (targetY - state.camY) * Math.min(1, dt * 6);
+
+        let dAngle = pos.angle - state.camAngle;
+        while (dAngle > Math.PI) dAngle -= Math.PI * 2;
+        while (dAngle < -Math.PI) dAngle += Math.PI * 2;
+        state.camAngle += dAngle * Math.min(1, dt * 4);
+
+        updateHud();
+      }
+
+      // ---------- Drawing ----------
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function render() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const pal = getPalette(state.timeOfDay);
+
+        // Background ground
+        ctx.fillStyle = pal.ground;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        if (state.rotateCam) {
+          ctx.rotate(-state.camAngle - Math.PI / 2);
+        }
+        ctx.translate(-state.camX, -state.camY);
+
+        // Subtle parks
+        ctx.fillStyle = pal.park;
+        for (const pk of parks) {
+          ctx.save();
+          ctx.translate(pk.x, pk.y);
+          ctx.rotate(pk.angle);
+          drawRoundedRect(-pk.w / 2, -pk.h / 2, pk.w, pk.h, 14);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Minor cross streets
+        ctx.strokeStyle = pal.roadMinor;
+        ctx.lineCap = 'round';
+        for (const r of minorRoads) {
+          ctx.lineWidth = r.w;
+          ctx.beginPath();
+          ctx.moveTo(r.x1, r.y1);
+          ctx.lineTo(r.x2, r.y2);
+          ctx.stroke();
+        }
+
+        // Main Bayrampasa 36 road
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = pal.road;
+        ctx.lineWidth = 54;
+        ctx.beginPath();
+        routePoints.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+
+        // Subtle route lane guide
+        ctx.strokeStyle = pal.route;
+        ctx.globalAlpha = pal.nightAlpha > 0.4 ? 0.52 : 0.4;
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([14, 14]);
+        ctx.beginPath();
+        routePoints.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+
+        // Building footprints (darker orange / terracotta blocks in day, deep navy at night)
+        for (const b of buildings) {
+          // Simple culling
+          if (Math.hypot(b.x - state.camX, b.y - state.camY) > Math.max(w, h) * 0.95) continue;
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.angle);
+          ctx.fillStyle = pal.buildingEdge;
+          drawRoundedRect(-b.w / 2 + 2.5, -b.h / 2 + 3.5, b.w, b.h, 5);
+          ctx.fill();
+          ctx.fillStyle = pal.building;
+          drawRoundedRect(-b.w / 2, -b.h / 2, b.w, b.h, 5);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Stops & waiting bays
+        for (const s of stops) {
+          const isNext = s.index === state.currentStopIdx;
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.angle);
+
+          // Curb bay marking
+          ctx.fillStyle = s.served
+            ? 'rgba(122, 226, 179, 0.25)'
+            : (isNext ? 'rgba(244, 185, 66, 0.36)' : 'rgba(255, 248, 235, 0.14)');
+          ctx.strokeStyle = s.served ? '#7AE2B3' : (isNext ? '#FFD166' : 'rgba(255, 248, 235, 0.45)');
+          ctx.lineWidth = isNext ? 3 : 2;
+          drawRoundedRect(-30, 12, 60, 18, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          // Soft night lamp halo
+          if (pal.nightAlpha > 0.15) {
+            const grad = ctx.createRadialGradient(0, 34, 2, 0, 34, 48);
+            grad.addColorStop(0, `rgba(255, 210, 110, ${0.42 * pal.nightAlpha})`);
+            grad.addColorStop(1, 'rgba(255, 210, 110, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 34, 48, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Shelter bar
+          ctx.fillStyle = s.served ? '#3CA374' : '#F4B942';
+          drawRoundedRect(-18, 34, 36, 7, 3);
+          ctx.fill();
+
+          // Waiting passenger dots
+          if (s.waiting > 0 && !s.served) {
+            ctx.fillStyle = '#FFF8EB';
+            const cols = Math.min(s.waiting, 5);
+            for (let k = 0; k < s.waiting; k++) {
+              const px = -12 + (k % cols) * 6;
+              const py = 46 + Math.floor(k / cols) * 6;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+
+          // Upright stop name label
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          if (state.rotateCam) ctx.rotate(state.camAngle + Math.PI / 2);
+          ctx.font = isNext ? '700 12px -apple-system, BlinkMacSystemFont, sans-serif' : '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
+          const tw = ctx.measureText(s.name).width;
+          const lx = 36;
+          const ly = -22;
+          ctx.fillStyle = isNext ? 'rgba(24, 20, 18, 0.88)' : 'rgba(24, 20, 18, 0.62)';
+          drawRoundedRect(lx - 7, ly - 10, tw + 14, 20, 6);
+          ctx.fill();
+          ctx.fillStyle = isNext ? '#FFD166' : '#FFF8EB';
+          ctx.fillText(s.name, lx, ly + 4);
+          ctx.restore();
+        }
+
+        // Top-down bus (Line 36)
+        const busPos = sampleRoute(state.dist);
+        ctx.save();
+        ctx.translate(busPos.x, busPos.y);
+        ctx.rotate(busPos.angle);
+
+        // Headlight beams at night
+        if (pal.nightAlpha > 0.12) {
+          const beam = ctx.createLinearGradient(22, 0, 165, 0);
+          beam.addColorStop(0, `rgba(255, 232, 163, ${0.46 * pal.nightAlpha})`);
+          beam.addColorStop(1, 'rgba(255, 232, 163, 0)');
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(22, -7);
+          ctx.lineTo(165, -42);
+          ctx.lineTo(165, 42);
+          ctx.lineTo(22, 7);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Soft drop shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        drawRoundedRect(-25, -9, 52, 23, 7);
+        ctx.fill();
+
+        // Main bus body (minimalist cream/yellow IETT vibe)
+        ctx.fillStyle = '#F7C948';
+        drawRoundedRect(-26, -11, 52, 22, 6);
+        ctx.fill();
+
+        // Roof panel
+        ctx.fillStyle = '#FFF7E4';
+        drawRoundedRect(-20, -8.5, 38, 17, 4);
+        ctx.fill();
+
+        // Windshield
+        ctx.fillStyle = '#2B2623';
+        drawRoundedRect(18, -8.5, 6, 17, 2);
+        ctx.fill();
+
+        // Subtle roof AC units
+        ctx.fillStyle = 'rgba(43, 38, 35, 0.18)';
+        drawRoundedRect(-12, -5.5, 11, 11, 2);
+        ctx.fill();
+        drawRoundedRect(4, -5, 8, 10, 2);
+        ctx.fill();
+
+        // Brake lights
+        if (state.brake || state.speed < 2) {
+          ctx.fillStyle = '#FF4D38';
+          ctx.fillRect(-27, -9, 2.5, 5);
+          ctx.fillRect(-27, 4, 2.5, 5);
+        }
+
+        // Sliding doors on right side
+        if (state.doorAnim > 0.05) {
+          ctx.fillStyle = '#7AE2B3';
+          const dw = 6 * state.doorAnim;
+          ctx.fillRect(-10, 10, dw, 3.2);
+          ctx.fillRect(8, 10, dw, 3.2);
+        }
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(dt);
+        render();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // Initialize UI
+      timeLabelEl.textContent = formatClock(state.timeOfDay);
+      updateHud();
+      let rafId = null;
+      function startLoop() {
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        startLoop();
+      });
+      startLoop();
+    })();
+  </script>
+</body>
+</html>
