@@ -8,535 +8,237 @@
     :root {
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
     }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: var(--font-sans);
-      background: #F2BE63;
-    }
-    #gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: var(--font-sans); background: #F2BE63; }
+    #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
+    /* Top HUD */
     .hud-top {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
-      z-index: 10;
+      position: fixed; top: 12px; left: 12px; right: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; pointer-events: none; z-index: 10;
     }
     .hud-card {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 14px;
-      background: rgba(24, 20, 18, 0.76);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #FFF8EB;
-      border: 1px solid rgba(255, 240, 200, 0.16);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      pointer-events: auto; display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px; border-radius: 14px;
+      background: rgba(24, 20, 18, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: #FFF8EB; border: 1px solid rgba(255, 240, 200, 0.16);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
     }
     .line-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 42px;
-      height: 32px;
-      padding: 0 8px;
-      border-radius: 9px;
-      background: #F5C518;
-      color: #1D1A17;
-      font-weight: 900;
-      font-size: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 42px; height: 32px; padding: 0 8px; border-radius: 9px;
+      background: #F5C518; color: #1D1A17; font-weight: 900; font-size: 16px;
     }
-    .stop-info {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.2;
-      min-width: 145px;
-    }
-    .stop-label {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: rgba(255, 240, 200, 0.7);
-    }
-    .stop-name {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 220px;
-    }
-    .stop-meta {
-      font-size: 11px;
-      color: #F5C518;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
+    .stop-info { display: flex; flex-direction: column; line-height: 1.2; min-width: 140px; }
+    .stop-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 240, 200, 0.7); }
+    .stop-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+    .stop-meta { font-size: 11px; color: #F5C518; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-    .hud-controls {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .hud-controls { pointer-events: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      height: 38px;
-      padding: 0 11px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 240, 200, 0.18);
-      background: rgba(24, 20, 18, 0.76);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #FFF8EB;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 11px;
+      border-radius: 12px; border: 1px solid rgba(255, 240, 200, 0.18);
+      background: rgba(24, 20, 18, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: #FFF8EB; font-size: 12px; font-weight: 600; cursor: pointer;
       transition: transform 0.1s ease, background 0.15s ease;
     }
-    .pill-btn:hover { background: rgba(40, 32, 26, 0.88); }
+    .pill-btn:hover { background: rgba(40, 32, 26, 0.9); }
     .pill-btn:active { transform: scale(0.95); }
-    .pill-btn.active {
-      background: #F5C518;
-      color: #1D1A17;
-      border-color: #F5C518;
+    .pill-btn.active { background: #F5C518; color: #1D1A17; border-color: #F5C518; }
+    .pill-btn.arcade { background: rgba(60, 163, 116, 0.9); color: #FFFFFF; border-color: #7AE2B3; }
+    .pill-btn.engine-off {
+      background: rgba(214, 51, 39, 0.9); color: #FFFFFF; border-color: #FF8A7A;
+      animation: pulseEngine 1.2s infinite ease-in-out;
     }
-    .pill-btn.arcade {
-      background: rgba(60, 163, 116, 0.9);
-      color: #FFFFFF;
-      border-color: #7AE2B3;
-    }
-    .time-box {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      height: 38px;
-      padding: 0 11px;
-      border-radius: 12px;
-      background: rgba(24, 20, 18, 0.76);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #FFF8EB;
-      border: 1px solid rgba(255, 240, 200, 0.18);
-      font-size: 12px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-    .time-box input[type="range"] {
-      width: 72px;
-      accent-color: #F5C518;
-      cursor: pointer;
+    .pill-btn.engine-on { background: rgba(44, 122, 88, 0.9); color: #E9FFF3; border-color: #7AE2B3; }
+    @keyframes pulseEngine {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 138, 122, 0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 138, 122, 0); }
     }
 
-    /* Minimalist IETT DURAĞI arrival sign (inspired by classic Istanbul red pole + yellow plate) */
+    .time-box {
+      display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 11px;
+      border-radius: 12px; background: rgba(24, 20, 18, 0.78); backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px); color: #FFF8EB; border: 1px solid rgba(255, 240, 200, 0.18);
+      font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .time-box input[type="range"] { width: 70px; accent-color: #F5C518; cursor: pointer; }
+
+    /* Minimalist side-view Bus Card (left side) */
+    .bus-card {
+      position: fixed; left: 12px; top: 68px;
+      width: 210px; padding: 9px 11px 8px;
+      border-radius: 14px;
+      background: rgba(24, 20, 18, 0.76); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: #FFF8EB; border: 1px solid rgba(255, 240, 200, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      cursor: pointer; z-index: 9;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .bus-card:hover { border-color: rgba(245, 197, 24, 0.65); transform: translateY(-1px); }
+    .bus-card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 4px; gap: 6px;
+    }
+    .bus-card-name { font-size: 11.5px; font-weight: 800; color: #F5C518; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bus-card-edit { font-size: 9.5px; color: rgba(255, 240, 200, 0.65); flex-shrink: 0; }
+    .bus-card-svg { width: 100%; height: 52px; display: block; }
+    .bus-card-meta {
+      display: flex; justify-content: space-between;
+      font-size: 9.5px; color: rgba(255, 240, 200, 0.72);
+      margin-top: 2px; font-variant-numeric: tabular-nums;
+    }
+
+    /* Animated IETT DURAĞI sign */
     .iett-sign-wrap {
-      position: fixed;
-      top: 66px;
-      left: 50%;
+      position: fixed; top: 66px; left: 50%;
       transform: translateX(-50%) translateY(-34px) scale(0.92);
-      display: flex;
-      align-items: stretch;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 22;
+      display: flex; align-items: stretch; opacity: 0; pointer-events: none; z-index: 22;
       filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.34));
       transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .iett-sign-wrap.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
+    .iett-sign-wrap.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
     .iett-pole {
-      width: 10px;
-      border-radius: 6px;
+      width: 10px; border-radius: 6px;
       background: linear-gradient(90deg, #E43F33 0%, #C62820 100%);
-      border: 2px solid #1E1A17;
-      margin-bottom: -14px;
-      position: relative;
-      z-index: 2;
+      border: 2px solid #1E1A17; margin-bottom: -14px; position: relative; z-index: 2;
     }
-    .iett-brackets {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-      padding: 12px 0;
-      width: 7px;
-      margin-left: -1px;
-      margin-right: -2px;
-      z-index: 1;
-    }
-    .iett-brackets span {
-      display: block;
-      height: 8px;
-      background: #D63327;
-      border-top: 2px solid #1E1A17;
-      border-bottom: 2px solid #1E1A17;
-    }
+    .iett-brackets { display: flex; flex-direction: column; justify-content: space-around; padding: 12px 0; width: 7px; margin-left: -1px; margin-right: -2px; z-index: 1; }
+    .iett-brackets span { display: block; height: 8px; background: #D63327; border-top: 2px solid #1E1A17; border-bottom: 2px solid #1E1A17; }
     .iett-plate {
-      min-width: 180px;
-      max-width: 300px;
-      background: #F6C519;
-      border: 3.5px solid #1E1A17;
-      border-radius: 12px;
-      padding: 8px 16px 9px;
-      text-align: center;
-      color: #1E1A17;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      min-width: 180px; max-width: 300px; background: #F6C519; border: 3.5px solid #1E1A17;
+      border-radius: 12px; padding: 8px 16px 9px; text-align: center; color: #1E1A17;
+      display: flex; flex-direction: column; align-items: center;
     }
-    .iett-header {
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      line-height: 1.05;
-      text-transform: uppercase;
-    }
-    .iett-divider {
-      width: 100%;
-      height: 2px;
-      background: #1E1A17;
-      margin: 5px 0 4px;
-      border-radius: 1px;
-    }
-    .iett-stop-name {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      line-height: 1.15;
-    }
+    .iett-header { font-size: 13px; font-weight: 900; letter-spacing: 0.06em; line-height: 1.05; text-transform: uppercase; }
+    .iett-divider { width: 100%; height: 2px; background: #1E1A17; margin: 5px 0 4px; border-radius: 1px; }
+    .iett-stop-name { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.15; }
 
-    /* Speed limit warning */
     .speed-warn {
-      position: fixed;
-      top: 150px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(196, 48, 34, 0.92);
-      color: #FFFFFF;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      border: 1px solid rgba(255, 200, 190, 0.65);
-      box-shadow: 0 8px 22px rgba(196, 48, 34, 0.4);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
-      z-index: 18;
-      white-space: nowrap;
+      position: fixed; top: 156px; left: 50%; transform: translateX(-50%);
+      padding: 6px 14px; border-radius: 999px; background: rgba(196, 48, 34, 0.92); color: #FFFFFF;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+      border: 1px solid rgba(255, 200, 190, 0.65); box-shadow: 0 8px 22px rgba(196, 48, 34, 0.4);
+      opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 18; white-space: nowrap;
     }
-    .speed-warn.show {
-      opacity: 1;
-      animation: warnPulse 0.75s infinite alternate ease-in-out;
-    }
-    @keyframes warnPulse {
-      from { transform: translateX(-50%) scale(1); }
-      to { transform: translateX(-50%) scale(1.04); }
-    }
+    .speed-warn.show { opacity: 1; animation: warnPulse 0.75s infinite alternate ease-in-out; }
+    @keyframes warnPulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.04); } }
 
     .toast {
-      position: fixed;
-      bottom: 88px;
-      left: 50%;
-      transform: translateX(-50%) translateY(8px);
-      padding: 7px 15px;
-      border-radius: 999px;
-      background: rgba(24, 20, 18, 0.88);
-      color: #FFF8EB;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid rgba(245, 197, 24, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s ease;
-      z-index: 15;
-      white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%) translateY(8px);
+      padding: 7px 15px; border-radius: 999px; background: rgba(24, 20, 18, 0.88); color: #FFF8EB;
+      font-size: 12px; font-weight: 600; border: 1px solid rgba(245, 197, 24, 0.45);
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 15; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* Bottom HUD */
     .hud-bottom {
-      position: fixed;
-      bottom: 14px;
-      left: 14px;
-      right: 14px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 10px;
-      pointer-events: none;
-      z-index: 10;
+      position: fixed; bottom: 14px; left: 14px; right: 14px;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 10px; pointer-events: none; z-index: 10;
     }
     .dash-card {
-      pointer-events: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 10px 14px;
-      border-radius: 16px;
-      background: rgba(24, 20, 18, 0.78);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #FFF8EB;
-      border: 1px solid rgba(255, 240, 200, 0.16);
-      min-width: 178px;
+      pointer-events: auto; display: flex; flex-direction: column; gap: 6px;
+      padding: 10px 14px; border-radius: 16px;
+      background: rgba(24, 20, 18, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: #FFF8EB; border: 1px solid rgba(255, 240, 200, 0.16); min-width: 184px;
     }
-    .speed-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .speed-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .speed-left { display: flex; align-items: baseline; gap: 5px; }
-    .speed-val {
-      font-size: 28px;
-      font-weight: 800;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      color: #F5C518;
-    }
+    .speed-val { font-size: 28px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: #F5C518; }
     .speed-val.over { color: #FF6B57; }
     .speed-val.rev { color: #7CC8FF; }
     .speed-unit { font-size: 11px; color: rgba(255, 240, 200, 0.7); font-weight: 600; }
-    .gear-badge {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(255, 240, 200, 0.14);
-      color: #FFF8EB;
-    }
+    .gear-badge { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: rgba(255, 240, 200, 0.14); color: #FFF8EB; }
     .gear-badge.rev { background: rgba(124, 200, 255, 0.25); color: #A8DCFF; }
     .limit-sign {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      color: #1A1A1A;
-      border: 3.5px solid #D93829;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 900;
-      flex-shrink: 0;
+      width: 30px; height: 30px; border-radius: 50%; background: #FFFFFF; color: #1A1A1A;
+      border: 3.5px solid #D93829; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900; flex-shrink: 0;
     }
     .limit-sign.hidden { opacity: 0.2; filter: grayscale(1); }
     .progress-wrap { display: flex; flex-direction: column; gap: 3px; }
-    .progress-bar {
-      width: 100%;
-      height: 5px;
-      border-radius: 99px;
-      background: rgba(255, 240, 200, 0.18);
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 99px;
-      background: #F5C518;
-      transition: width 0.2s ease;
-    }
-    .mini-stats {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: rgba(255, 240, 200, 0.78);
-      font-variant-numeric: tabular-nums;
-      gap: 8px;
-    }
+    .progress-bar { width: 100%; height: 5px; border-radius: 99px; background: rgba(255, 240, 200, 0.18); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 99px; background: #F5C518; transition: width 0.2s ease; }
+    .mini-stats { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255, 240, 200, 0.78); font-variant-numeric: tabular-nums; gap: 8px; }
 
-    .pedal-group {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .pedal-group { pointer-events: auto; display: flex; align-items: center; gap: 8px; }
     .action-btn {
-      height: 58px;
-      min-width: 78px;
-      padding: 0 14px;
-      border-radius: 16px;
+      height: 58px; min-width: 76px; padding: 0 13px; border-radius: 16px;
       border: 1px solid rgba(255, 240, 200, 0.22);
-      background: rgba(24, 20, 18, 0.8);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #FFF8EB;
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
-      transition: transform 0.08s ease, background 0.12s ease;
+      background: rgba(24, 20, 18, 0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: #FFF8EB; font-weight: 800; font-size: 12px; letter-spacing: 0.04em; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); transition: transform 0.08s ease, background 0.12s ease;
     }
     .action-btn span.key { font-size: 9.5px; font-weight: 600; opacity: 0.65; }
     .action-btn.gas { background: rgba(245, 197, 24, 0.94); color: #1D1A17; border-color: #FFD95A; }
     .action-btn.gas.pressed { transform: scale(0.94); background: #FFD95A; }
     .action-btn.brake.pressed { transform: scale(0.94); background: #D95338; border-color: #FF8A70; }
-    .action-btn.door.ready {
-      background: #3CA374;
-      border-color: #7AE2B3;
-      color: #FFFFFF;
-      animation: pulseDoor 1.1s infinite ease-in-out;
-    }
+    .action-btn.door.ready { background: #3CA374; border-color: #7AE2B3; color: #FFFFFF; animation: pulseDoor 1.1s infinite ease-in-out; }
     .action-btn.door.open { background: #2C7A58; border-color: #7AE2B3; color: #FFFFFF; }
-    @keyframes pulseDoor {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(122, 226, 179, 0.55); }
-      50% { box-shadow: 0 0 0 10px rgba(122, 226, 179, 0); }
-    }
-
-    .scale-bar {
-      position: fixed;
-      bottom: 84px;
-      left: 14px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      font-weight: 700;
-      color: rgba(24, 20, 18, 0.72);
-      background: rgba(255, 248, 235, 0.55);
-      padding: 3px 8px;
-      border-radius: 99px;
-      pointer-events: none;
-      z-index: 5;
-    }
-    .scale-line { height: 3px; background: rgba(24, 20, 18, 0.75); border-radius: 2px; width: 60px; }
+    @keyframes pulseDoor { 0%, 100% { box-shadow: 0 0 0 0 rgba(122, 226, 179, 0.55); } 50% { box-shadow: 0 0 0 10px rgba(122, 226, 179, 0); } }
 
     /* Modals */
     .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 16, 14, 0.58);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 30;
+      position: fixed; inset: 0; background: rgba(20, 16, 14, 0.6);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 30;
     }
     .overlay.hidden { display: none; }
     .modal {
-      width: 100%;
-      max-width: 420px;
-      background: #231C17;
-      color: #FFF6E6;
-      border: 1px solid rgba(245, 197, 24, 0.38);
-      border-radius: 22px;
-      padding: 24px;
-      text-align: center;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+      background: #231C17; color: #FFF6E6; border: 1px solid rgba(245, 197, 24, 0.38);
+      border-radius: 22px; padding: 22px; text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
     }
-    .modal-badge {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 10px;
-      background: #F5C518;
-      color: #1D1A17;
-      font-weight: 900;
-      font-size: 16px;
-      margin-bottom: 12px;
-    }
-    .modal h1 { font-size: 21px; font-weight: 800; margin-bottom: 8px; }
-    .modal p { font-size: 13px; line-height: 1.5; color: rgba(255, 246, 230, 0.84); margin-bottom: 16px; }
-    .mode-picker {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
+    .modal-badge { display: inline-block; padding: 6px 14px; border-radius: 10px; background: #F5C518; color: #1D1A17; font-weight: 900; font-size: 16px; margin-bottom: 10px; }
+    .modal h1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .modal p { font-size: 12.5px; line-height: 1.48; color: rgba(255, 246, 230, 0.82); margin-bottom: 14px; }
+    .mode-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .mode-card {
-      padding: 12px 10px;
-      border-radius: 14px;
-      background: rgba(255, 246, 230, 0.06);
-      border: 2px solid rgba(255, 246, 230, 0.14);
-      color: #FFF6E6;
-      cursor: pointer;
-      text-align: center;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      padding: 11px 9px; border-radius: 14px; background: rgba(255, 246, 230, 0.06);
+      border: 2px solid rgba(255, 246, 230, 0.14); color: #FFF6E6; cursor: pointer; text-align: center;
     }
-    .mode-card.selected {
-      background: rgba(245, 197, 24, 0.18);
-      border-color: #F5C518;
+    .mode-card.selected { background: rgba(245, 197, 24, 0.18); border-color: #F5C518; }
+    .mode-card .m-title { font-size: 13.5px; font-weight: 800; margin-bottom: 2px; }
+    .mode-card .m-desc { font-size: 10.5px; color: rgba(255, 246, 230, 0.72); line-height: 1.3; }
+    .fleet-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; text-align: left; max-height: 280px; overflow-y: auto; }
+    .fleet-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-radius: 12px; background: rgba(255, 246, 230, 0.06);
+      border: 1.5px solid rgba(255, 246, 230, 0.12); color: #FFF6E6; cursor: pointer;
     }
-    .mode-card .m-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
-    .mode-card .m-desc { font-size: 11px; color: rgba(255, 246, 230, 0.72); line-height: 1.3; }
-    .modal-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .stat-box {
-      background: rgba(255, 246, 230, 0.06);
-      border: 1px solid rgba(255, 246, 230, 0.1);
-      border-radius: 12px;
-      padding: 10px 6px;
-    }
+    .fleet-item.selected { background: rgba(245, 197, 24, 0.18); border-color: #F5C518; }
+    .fleet-item-main { display: flex; flex-direction: column; gap: 1px; }
+    .fleet-item-name { font-size: 13px; font-weight: 800; }
+    .fleet-item-spec { font-size: 10.5px; color: rgba(255, 246, 230, 0.68); }
+    .fleet-swatch { width: 22px; height: 14px; border-radius: 4px; border: 1.5px solid rgba(0,0,0,0.35); flex-shrink: 0; }
+    .modal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .stat-box { background: rgba(255, 246, 230, 0.06); border: 1px solid rgba(255, 246, 230, 0.1); border-radius: 12px; padding: 10px 6px; }
     .stat-box .num { font-size: 17px; font-weight: 800; color: #F5C518; }
     .stat-box .lbl { font-size: 10px; color: rgba(255, 246, 230, 0.65); margin-top: 2px; }
     .start-btn {
-      width: 100%;
-      height: 48px;
-      border-radius: 14px;
-      border: none;
-      background: #F5C518;
-      color: #1D1A17;
-      font-size: 15px;
-      font-weight: 900;
-      cursor: pointer;
+      width: 100%; height: 46px; border-radius: 14px; border: none;
+      background: #F5C518; color: #1D1A17; font-size: 15px; font-weight: 900; cursor: pointer;
     }
     .start-btn:hover { filter: brightness(1.06); }
 
-    @media (max-width: 640px) {
+    @media (max-width: 720px) {
       .hud-top { top: 8px; left: 8px; right: 8px; }
       .hud-card { padding: 6px 10px; gap: 8px; }
-      .stop-name { max-width: 135px; font-size: 13px; }
-      .time-box input[type="range"] { width: 52px; }
-      .pill-btn { height: 34px; padding: 0 9px; font-size: 11px; }
+      .stop-name { max-width: 130px; font-size: 13px; }
+      .time-box input[type="range"] { width: 48px; }
+      .pill-btn { height: 34px; padding: 0 8px; font-size: 11px; }
+      .bus-card { width: 152px; top: auto; bottom: 88px; left: 10px; padding: 6px 8px; }
+      .bus-card-svg { height: 38px; }
+      .bus-card-meta { display: none; }
       .dash-card { min-width: 132px; padding: 8px 10px; }
       .speed-val { font-size: 22px; }
-      .action-btn { height: 52px; min-width: 62px; padding: 0 9px; font-size: 11px; }
-      .scale-bar { display: none; }
-      .iett-plate { min-width: 150px; padding: 6px 12px; }
+      .action-btn { height: 52px; min-width: 60px; padding: 0 8px; font-size: 11px; }
     }
   </style>
 </head>
@@ -554,7 +256,8 @@
     </div>
 
     <div class="hud-controls">
-      <button class="pill-btn" id="modeBtn" type="button" title="Sürüş modunu değiştir">Mod: Gerçekçi</button>
+      <button class="pill-btn engine-off" id="engineBtn" type="button" title="Motoru çalıştır / durdur (C)">Kontak: Kapalı</button>
+      <button class="pill-btn" id="modeBtn" type="button" title="Sürüş modu">Mod: Gerçekçi</button>
       <div class="time-box" title="Günün saati">
         <span id="timeLabel">08:00</span>
         <input id="timeSlider" type="range" min="0" max="1439" value="480" aria-label="Günün saati" />
@@ -565,6 +268,19 @@
       <button class="pill-btn" id="muteBtn" type="button">Ses: Açık</button>
     </div>
   </div>
+
+  <!-- Minimalist Side-View Bus Preview Card -->
+  <button class="bus-card" id="busCardBtn" type="button" title="Otobüs modelini değiştir">
+    <div class="bus-card-head">
+      <span class="bus-card-name" id="busCardName">Mercedes-Benz New Conecto</span>
+      <span class="bus-card-edit">Değiştir</span>
+    </div>
+    <svg class="bus-card-svg" id="busSideSvg" viewBox="0 0 220 56" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="bus-card-meta">
+      <span id="busCardLen">12,13 m</span>
+      <span id="busCardEng">OM 936 · 295 HP</span>
+    </div>
+  </button>
 
   <!-- Minimalist IETT DURAĞI animated sign -->
   <div class="iett-sign-wrap" id="stopSign">
@@ -579,7 +295,6 @@
 
   <div class="speed-warn" id="speedWarn">HIZ SINIRI AŞILDI · 50 km/s</div>
   <div class="toast" id="toast"></div>
-  <div class="scale-bar"><span class="scale-line" id="scaleLine"></span><span id="scaleLabel">25 m</span></div>
 
   <div class="hud-bottom">
     <div class="dash-card">
@@ -616,26 +331,37 @@
     </div>
   </div>
 
-  <!-- Start Modal with Mode Picker -->
+  <!-- Start Modal -->
   <div class="overlay" id="startOverlay">
     <div class="modal">
       <div class="modal-badge">36 · BAYRAMPAŞA</div>
-      <h1>Sürüş Modunu Seç</h1>
+      <h1>Sürüş Modu &amp; Otobüs</h1>
       <p>
-        Gerçek Bayrampaşa güzergahında (<strong>4,55 km · 14 durak</strong>) birleşik bina blokları,
-        bütünleşik yollar ve minimalist İETT durak tabelaları hazır.
+        Yeni <strong>Kontak</strong> butonuyla dizel motoru çalıştır, pistonlu kapı sesini dinle.
+        Soldaki karttan istediğin zaman <strong>36 hattı filosundan</strong> otobüs değiştirebilirsin.
       </p>
       <div class="mode-picker">
         <button class="mode-card selected" id="pickReal" type="button">
           <div class="m-title">Gerçekçi</div>
-          <div class="m-desc">Ağır otobüs ivmesi · 50 km/s hız sınırı uyarısı</div>
+          <div class="m-desc">Ağır otobüs ivmesi · 50 km/s hız sınırı</div>
         </button>
         <button class="mode-card" id="pickArcade" type="button">
           <div class="m-title">Rahat</div>
-          <div class="m-desc">Seri hızlanma &amp; fren · Hız sınırı yok</div>
+          <div class="m-desc">Seri hızlanma &amp; fren · Limit yok</div>
         </button>
       </div>
       <button class="start-btn" id="startBtn" type="button">Sefere Başla</button>
+    </div>
+  </div>
+
+  <!-- Fleet Garage Modal -->
+  <div class="overlay hidden" id="garageOverlay">
+    <div class="modal">
+      <div class="modal-badge">36 HATTI FİLOSU</div>
+      <h1>Otobüs Modeli Seç</h1>
+      <p>36 hattında aktif çalışan modellerden birini seç. Boyut, renk ve motor tonu anında güncellenir.</p>
+      <div class="fleet-list" id="fleetList"></div>
+      <button class="start-btn" id="closeGarageBtn" type="button">Tamam</button>
     </div>
   </div>
 
@@ -661,110 +387,67 @@
     (() => {
       'use strict';
 
-      // ---------- Real-world metric constants (1 world unit = 1 meter) ----------
-      const BUS_LEN = 12.0;
-      const BUS_WID = 2.55;
+      // ---------- Active Line 36 Fleet (grounded specs where verified) ----------
+      const FLEET = [
+        { id: 'new_conecto', name: 'Mercedes-Benz New Conecto', len: 12.13, wid: 2.55, eng: 'OM 936 · 295 HP', body: '#F5C518', roof: '#FFF8E8', stripe: '#1E1A17', baseFreq: 44, shiftCount: 6, note: '3. nesil alçak taban' },
+        { id: 'conecto', name: 'Mercedes-Benz Conecto', len: 11.95, wid: 2.55, eng: 'OM 926 · 282 HP', body: '#F0BC14', roof: '#F7EFE0', stripe: '#2E2A26', baseFreq: 42, shiftCount: 4, note: '2. nesil solo' },
+        { id: 'kent_lf', name: 'Otokar Kent LF', len: 12.00, wid: 2.55, eng: 'Cummins · 300 HP', body: '#F6C826', roof: '#FFF9EC', stripe: '#262320', baseFreq: 48, shiftCount: 6, note: '6 ileri otomatik' },
+        { id: 'procity', name: 'BMC Procity', len: 12.09, wid: 2.55, eng: 'Cummins · 209 kW', body: '#EAB91C', roof: '#FFF6E3', stripe: '#201E1C', baseFreq: 47, shiftCount: 6, note: 'Tam alçak taban' },
+        { id: 'procity_tr', name: 'BMC Procity TR+', len: 12.09, wid: 2.55, eng: 'Cummins · 209 kW', body: '#F4C420', roof: '#FFFFFF', stripe: '#B83227', baseFreq: 49, shiftCount: 6, note: 'TR+ gövde' },
+        { id: 'akia', name: 'Akia Ultra LF12 I', len: 12.00, wid: 2.55, eng: 'Solo Dizel · 12 m', body: '#F7CE3B', roof: '#FFFDF5', stripe: '#1B3A4B', baseFreq: 46, shiftCount: 6, note: '36 aktif filo' },
+        { id: 'cobra', name: 'Güleryüz Cobra GD-272 LF II', len: 12.00, wid: 2.55, eng: 'Solo Dizel · 12 m', body: '#F2BC1A', roof: '#FFF4DA', stripe: '#3A2E25', baseFreq: 45, shiftCount: 6, note: '36 aktif filo' },
+        { id: 'citiport', name: 'Isuzu Citiport', len: 12.03, wid: 2.55, eng: 'Solo Dizel · 12 m', body: '#F5C922', roof: '#FFF9EA', stripe: '#2B3038', baseFreq: 50, shiftCount: 6, note: '36 aktif filo' },
+        { id: 'citiport_2', name: 'Isuzu Citiport II', len: 12.03, wid: 2.55, eng: 'Solo Dizel · 12 m', body: '#F9CF33', roof: '#FFFFFF', stripe: '#D63327', baseFreq: 52, shiftCount: 6, note: 'Yenilenen ön yüz' }
+      ];
+
       const ROUTE_ROAD_WIDTH = 10.6;
       const LANE_OFFSET = 2.65;
       const SPEED_LIMIT_KMH = 50;
       const STOP_BAY_HALF = 14.0;
 
-      // ---------- Driving modes ----------
       const MODES = {
-        realistic: {
-          label: 'Mod: Gerçekçi',
-          accelFwd: 1.65,
-          brakeDecel: 3.8,
-          accelRev: 1.0,
-          drag: 0.55,
-          maxFwdMs: 72 / 3.6,
-          maxRevMs: -15 / 3.6,
-          enforceLimit: true
-        },
-        arcade: {
-          label: 'Mod: Rahat',
-          accelFwd: 4.8,
-          brakeDecel: 7.8,
-          accelRev: 2.8,
-          drag: 1.6,
-          maxFwdMs: 110 / 3.6,
-          maxRevMs: -25 / 3.6,
-          enforceLimit: false
-        }
+        realistic: { label: 'Mod: Gerçekçi', accelFwd: 1.65, brakeDecel: 3.8, accelRev: 1.0, drag: 0.55, maxFwdMs: 72 / 3.6, maxRevMs: -15 / 3.6, enforceLimit: true },
+        arcade: { label: 'Mod: Rahat', accelFwd: 4.8, brakeDecel: 7.8, accelRev: 2.8, drag: 1.6, maxFwdMs: 110 / 3.6, maxRevMs: -25 / 3.6, enforceLimit: false }
       };
 
-      // ---------- Parse real OSM map bundle ----------
-      function unflat(arr) {
-        const out = [];
-        for (let i = 0; i < arr.length; i += 2) out.push({ x: arr[i], y: arr[i + 1] });
-        return out;
-      }
+      // ---------- Map data ----------
+      function unflat(arr) { const out = []; for (let i = 0; i < arr.length; i += 2) out.push({ x: arr[i], y: arr[i + 1] }); return out; }
       const routePoints = unflat(MAP_DATA.r);
       const cumDist = [0];
       for (let i = 1; i < routePoints.length; i++) {
-        cumDist.push(cumDist[cumDist.length - 1] + Math.hypot(
-          routePoints[i].x - routePoints[i - 1].x,
-          routePoints[i].y - routePoints[i - 1].y
-        ));
+        cumDist.push(cumDist[cumDist.length - 1] + Math.hypot(routePoints[i].x - routePoints[i - 1].x, routePoints[i].y - routePoints[i - 1].y));
       }
       const totalLength = cumDist[cumDist.length - 1];
 
       function sampleRoute(dist) {
         const d = Math.max(0, Math.min(totalLength, dist));
         let lo = 0, hi = cumDist.length - 1;
-        while (lo < hi - 1) {
-          const mid = (lo + hi) >> 1;
-          if (cumDist[mid] <= d) lo = mid; else hi = mid;
-        }
-        const segLen = Math.max(0.0001, cumDist[hi] - cumDist[lo]);
-        const t = (d - cumDist[lo]) / segLen;
+        while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (cumDist[mid] <= d) lo = mid; else hi = mid; }
+        const t = (d - cumDist[lo]) / Math.max(0.0001, cumDist[hi] - cumDist[lo]);
         const a = routePoints[lo], b = routePoints[hi];
-        return {
-          x: a.x + (b.x - a.x) * t,
-          y: a.y + (b.y - a.y) * t,
-          angle: Math.atan2(b.y - a.y, b.x - a.x)
-        };
+        return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, angle: Math.atan2(b.y - a.y, b.x - a.x) };
       }
 
       function mulberry32(seed) {
         let a = seed >>> 0;
-        return () => {
-          a |= 0; a = (a + 0x6D2B79F5) | 0;
-          let t = Math.imul(a ^ (a >>> 15), 1 | a);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
+        return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       }
       const rand = mulberry32(36034);
 
       function withBounds(pts) {
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        for (const p of pts) {
-          if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y;
-          if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y;
-        }
+        for (const p of pts) { if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y; if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y; }
         return { pts, cx: (minX + maxX) * 0.5, cy: (minY + maxY) * 0.5, r: Math.hypot(maxX - minX, maxY - minY) * 0.5 };
       }
-
       const osmRoads = MAP_DATA.rd.map(([w, flat]) => ({ w, ...withBounds(unflat(flat)) }));
       const osmParks = MAP_DATA.pk.map(flat => withBounds(unflat(flat)));
       const osmBuildings = MAP_DATA.b.map(flat => withBounds(unflat(flat)));
-
       const stops = MAP_DATA.s.map((s, idx) => {
         const pos = sampleRoute(s.d);
-        return {
-          index: idx,
-          name: s.n,
-          dist: s.d,
-          x: pos.x,
-          y: pos.y,
-          angle: pos.angle,
-          waiting: idx === MAP_DATA.s.length - 1 ? 0 : 2 + Math.floor(rand() * 6),
-          served: false
-        };
+        return { index: idx, name: s.n, dist: s.d, x: pos.x, y: pos.y, angle: pos.angle, waiting: idx === MAP_DATA.s.length - 1 ? 0 : 2 + Math.floor(rand() * 6), served: false };
       });
 
-      // ---------- Unified color palettes (all roads share same cohesive asphalt color!) ----------
+      // ---------- Palettes ----------
       const PALETTES = [
         { min: 0,    ground: '#1B2030', building: '#121622', buildingEdge: '#252C42', road: '#30374C', roadEdge: '#24293A', park: '#1C2926', route: '#F5C518', isNight: true },
         { min: 300,  ground: '#2D2842', building: '#1F1B30', buildingEdge: '#3B3454', road: '#3E3A50', roadEdge: '#2F2B3F', park: '#2A3336', route: '#F5C518', isNight: true },
@@ -776,21 +459,15 @@
         { min: 1320, ground: '#1E2438', building: '#131826', buildingEdge: '#28304A', road: '#31384F', roadEdge: '#242A3D', park: '#1D2B2A', route: '#F5C518', isNight: true },
         { min: 1440, ground: '#1B2030', building: '#121622', buildingEdge: '#252C42', road: '#30374C', roadEdge: '#24293A', park: '#1C2926', route: '#F5C518', isNight: true }
       ];
-
-      function hexToRgb(hex) {
-        const n = parseInt(hex.slice(1), 16);
-        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-      }
+      function hexToRgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
       function lerpColor(a, b, t) {
         const ca = hexToRgb(a), cb = hexToRgb(b);
         return `rgb(${Math.round(ca[0] + (cb[0] - ca[0]) * t)},${Math.round(ca[1] + (cb[1] - ca[1]) * t)},${Math.round(ca[2] + (cb[2] - ca[2]) * t)})`;
       }
       function getPalette(minutes) {
-        let i = 0;
-        while (i < PALETTES.length - 1 && PALETTES[i + 1].min <= minutes) i++;
+        let i = 0; while (i < PALETTES.length - 1 && PALETTES[i + 1].min <= minutes) i++;
         const p1 = PALETTES[i], p2 = PALETTES[Math.min(i + 1, PALETTES.length - 1)];
         const t = Math.max(0, Math.min(1, (minutes - p1.min) / Math.max(1, p2.min - p1.min)));
-        const nightAlpha = Math.max(0, Math.min(1, (p1.isNight ? (1 - t) : 0) + (p2.isNight ? t : 0)));
         return {
           ground: lerpColor(p1.ground, p2.ground, t),
           building: lerpColor(p1.building, p2.building, t),
@@ -799,61 +476,113 @@
           roadEdge: lerpColor(p1.roadEdge, p2.roadEdge, t),
           park: lerpColor(p1.park, p2.park, t),
           route: lerpColor(p1.route, p2.route, t),
-          nightAlpha
+          nightAlpha: Math.max(0, Math.min(1, (p1.isNight ? (1 - t) : 0) + (p2.isNight ? t : 0)))
         };
       }
 
-      // ---------- Exhaust smoke puffs ----------
-      const smokePuffs = [];
-      let smokeTimer = 0;
-      function spawnExhaust(busPos, angle, intensity) {
-        const ex = busPos.x + Math.cos(angle) * (-BUS_LEN * 0.52) + Math.sin(angle) * (-BUS_WID * 0.34);
-        const ey = busPos.y + Math.sin(angle) * (-BUS_LEN * 0.52) - Math.cos(angle) * (-BUS_WID * 0.34);
-        smokePuffs.push({
-          x: ex, y: ey,
-          vx: -Math.cos(angle) * (2.8 + rand() * 3.2) + (rand() - 0.5) * 1.6,
-          vy: -Math.sin(angle) * (2.8 + rand() * 3.2) + (rand() - 0.5) * 1.6,
-          r: 0.7 + rand() * 0.5 * intensity,
-          life: 0,
-          maxLife: 0.8 + rand() * 0.45,
-          alpha: 0.35 + 0.16 * intensity
-        });
-        if (smokePuffs.length > 70) smokePuffs.shift();
-      }
+      // ---------- Upgraded Web Audio: Diesel Starter + Idle + Shifting + Pneumatic Piston Doors ----------
+      let audioCtx = null, engOsc1 = null, engOsc2 = null, engSub = null, engGain = null, engFilter = null;
+      let muted = false, lastWarnBeep = 0;
 
-      // ---------- Web Audio ----------
-      let audioCtx = null, engineOsc = null, engineGain = null, muted = false, lastWarnBeep = 0;
       function initAudio() {
         if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {}); return; }
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
           audioCtx = new AC();
-          engineOsc = audioCtx.createOscillator();
-          const filter = audioCtx.createBiquadFilter();
-          engineGain = audioCtx.createGain();
-          engineOsc.type = 'sawtooth'; engineOsc.frequency.value = 50;
-          filter.type = 'lowpass'; filter.frequency.value = 160;
-          engineGain.gain.value = 0;
-          engineOsc.connect(filter); filter.connect(engineGain); engineGain.connect(audioCtx.destination);
-          engineOsc.start();
+          engOsc1 = audioCtx.createOscillator();
+          engOsc2 = audioCtx.createOscillator();
+          engSub = audioCtx.createOscillator();
+          engFilter = audioCtx.createBiquadFilter();
+          engGain = audioCtx.createGain();
+
+          engOsc1.type = 'sawtooth'; engOsc1.frequency.value = 44;
+          engOsc2.type = 'triangle'; engOsc2.frequency.value = 88;
+          engSub.type = 'sine'; engSub.frequency.value = 26;
+          engFilter.type = 'lowpass'; engFilter.frequency.value = 135; engFilter.Q.value = 2.0;
+          engGain.gain.value = 0;
+
+          engOsc1.connect(engFilter); engOsc2.connect(engFilter); engSub.connect(engFilter);
+          engFilter.connect(engGain); engGain.connect(audioCtx.destination);
+          engOsc1.start(); engOsc2.start(); engSub.start();
         } catch (e) { audioCtx = null; }
       }
-      function playAirHiss(dur = 0.28, vol = 0.09) {
+
+      function playNoiseBurst(startOffset, dur, freq, q, peakGain) {
         if (muted || !audioCtx) return;
-        const len = Math.floor(audioCtx.sampleRate * dur);
+        const len = Math.max(64, Math.floor(audioCtx.sampleRate * dur));
         const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
         const src = audioCtx.createBufferSource(); src.buffer = buf;
-        const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 1.1;
+        const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
         const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        g.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        const t0 = audioCtx.currentTime + startOffset;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(peakGain, t0 + Math.min(0.035, dur * 0.2));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
         src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
-        src.start();
+        src.start(t0);
       }
+
+      function playThud(startOffset, freqStart, freqEnd, dur, peakGain) {
+        if (muted || !audioCtx) return;
+        const t0 = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freqStart, t0);
+        osc.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+        g.gain.setValueAtTime(peakGain, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.02);
+      }
+
+      function playStarterCrank() {
+        if (muted || !audioCtx) return;
+        // Classic heavy diesel starter crank -> catch rumble
+        for (let k = 0; k < 4; k++) {
+          playThud(k * 0.14, 108 + k * 8, 44, 0.11, 0.075);
+          playNoiseBurst(k * 0.14, 0.09, 280 + k * 40, 1.5, 0.045);
+        }
+        playThud(0.56, 130, 38, 0.28, 0.13);
+        playNoiseBurst(0.56, 0.25, 220, 0.9, 0.06);
+      }
+
+      function playEngineShutdown() {
+        if (muted || !audioCtx) return;
+        playThud(0, 75, 28, 0.26, 0.08);
+        playNoiseBurst(0.05, 0.28, 1200, 1.2, 0.04); // parking air purge
+      }
+
+      function playPneumaticDoorOpen() {
+        if (muted || !audioCtx) return;
+        // Stage 1: sharp air valve release
+        playNoiseBurst(0.0, 0.16, 2600, 1.8, 0.11);
+        // Stage 2: sustained cylinder slide hiss
+        playNoiseBurst(0.11, 0.58, 1450, 0.9, 0.065);
+        // Stage 3: pneumatic piston end-stop clunk
+        playThud(0.68, 120, 46, 0.13, 0.09);
+      }
+
+      function playPneumaticDoorClose() {
+        if (muted || !audioCtx) return;
+        // Classic dual transit door closing warning beeps
+        const now = audioCtx.currentTime;
+        [0, 0.19].forEach(off => {
+          const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+          osc.type = 'sine'; osc.frequency.value = 1120;
+          g.gain.setValueAtTime(0.001, now + off);
+          g.gain.linearRampToValueAtTime(0.055, now + off + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.12);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now + off); osc.stop(now + off + 0.14);
+        });
+        // Cylinder hiss + rubber seal thump
+        playNoiseBurst(0.32, 0.55, 1650, 1.0, 0.07);
+        playThud(0.84, 105, 38, 0.15, 0.11);
+      }
+
       function playChime() {
         if (muted || !audioCtx) return;
         const now = audioCtx.currentTime;
@@ -867,6 +596,7 @@
           osc.start(now + i * 0.16); osc.stop(now + i * 0.16 + 0.45);
         });
       }
+
       function playSpeedBeep() {
         if (muted || !audioCtx) return;
         const now = audioCtx.currentTime;
@@ -879,10 +609,27 @@
         osc.start(now); osc.stop(now + 0.16);
       }
 
+      // ---------- Exhaust smoke ----------
+      const smokePuffs = [];
+      let smokeTimer = 0;
+      function spawnExhaust(busPos, angle, bus, intensity) {
+        const ex = busPos.x + Math.cos(angle) * (-bus.len * 0.52) + Math.sin(angle) * (-bus.wid * 0.34);
+        const ey = busPos.y + Math.sin(angle) * (-bus.len * 0.52) - Math.cos(angle) * (-bus.wid * 0.34);
+        smokePuffs.push({
+          x: ex, y: ey,
+          vx: -Math.cos(angle) * (2.6 + rand() * 3.0) + (rand() - 0.5) * 1.5,
+          vy: -Math.sin(angle) * (2.6 + rand() * 3.0) + (rand() - 0.5) * 1.5,
+          r: 0.7 + rand() * 0.5 * intensity, life: 0, maxLife: 0.8 + rand() * 0.45, alpha: 0.34 + 0.16 * intensity
+        });
+        if (smokePuffs.length > 70) smokePuffs.shift();
+      }
+
       // ---------- Game State ----------
       const state = {
         started: false,
         finished: false,
+        engineOn: false,
+        busId: 'new_conecto',
         mode: 'realistic',
         dist: stops[0].dist,
         speedMs: 0,
@@ -896,19 +643,17 @@
         timeOfDay: 480,
         rotateCam: false,
         userZoom: 4.2,
+        wheelRot: 0,
         camX: 0, camY: 0, camAngle: 0,
         chimePlayedIdx: -1,
         bannerShownIdx: -1,
         gas: false, brake: false
       };
 
+      function currentBus() { return FLEET.find(b => b.id === state.busId) || FLEET[0]; }
       function getBusWorldPos(dist) {
         const s = sampleRoute(dist);
-        return {
-          x: s.x - Math.sin(s.angle) * LANE_OFFSET,
-          y: s.y + Math.cos(s.angle) * LANE_OFFSET,
-          angle: s.angle
-        };
+        return { x: s.x - Math.sin(s.angle) * LANE_OFFSET, y: s.y + Math.cos(s.angle) * LANE_OFFSET, angle: s.angle };
       }
       const initPos = getBusWorldPos(state.dist);
       state.camX = initPos.x; state.camY = initPos.y; state.camAngle = initPos.angle;
@@ -918,6 +663,7 @@
       const ctx = canvas.getContext('2d');
       const nextStopNameEl = document.getElementById('nextStopName');
       const nextStopMetaEl = document.getElementById('nextStopMeta');
+      const engineBtn = document.getElementById('engineBtn');
       const modeBtn = document.getElementById('modeBtn');
       const timeLabelEl = document.getElementById('timeLabel');
       const timeSlider = document.getElementById('timeSlider');
@@ -925,6 +671,11 @@
       const zoomOutBtn = document.getElementById('zoomOutBtn');
       const camBtn = document.getElementById('camBtn');
       const muteBtn = document.getElementById('muteBtn');
+      const busCardBtn = document.getElementById('busCardBtn');
+      const busCardName = document.getElementById('busCardName');
+      const busCardLen = document.getElementById('busCardLen');
+      const busCardEng = document.getElementById('busCardEng');
+      const busSideSvg = document.getElementById('busSideSvg');
       const stopSignEl = document.getElementById('stopSign');
       const stopSignTitleEl = document.getElementById('stopSignTitle');
       const speedWarnEl = document.getElementById('speedWarn');
@@ -934,14 +685,15 @@
       const progressFillEl = document.getElementById('progressFill');
       const stopCounterEl = document.getElementById('stopCounter');
       const paxCountEl = document.getElementById('paxCount');
-      const scaleLineEl = document.getElementById('scaleLine');
-      const scaleLabelEl = document.getElementById('scaleLabel');
       const btnGas = document.getElementById('btnGas');
       const btnBrake = document.getElementById('btnBrake');
       const btnDoor = document.getElementById('btnDoor');
       const doorBtnText = document.getElementById('doorBtnText');
       const toastEl = document.getElementById('toast');
       const startOverlay = document.getElementById('startOverlay');
+      const garageOverlay = document.getElementById('garageOverlay');
+      const fleetListEl = document.getElementById('fleetList');
+      const closeGarageBtn = document.getElementById('closeGarageBtn');
       const finishOverlay = document.getElementById('finishOverlay');
       const pickReal = document.getElementById('pickReal');
       const pickArcade = document.getElementById('pickArcade');
@@ -950,6 +702,85 @@
       const statStops = document.getElementById('statStops');
       const statPax = document.getElementById('statPax');
       const statTime = document.getElementById('statTime');
+
+      function renderBusSideCard() {
+        const b = currentBus();
+        busCardName.textContent = b.name;
+        busCardLen.textContent = `${b.len.toFixed(2).replace('.', ',')} m`;
+        busCardEng.textContent = b.eng;
+        const doorColor = state.doorOpen ? '#7AE2B3' : '#26292E';
+        const isNight = getPalette(state.timeOfDay).nightAlpha > 0.2;
+        const beam = isNight ? `<polygon points="205,36 220,30 220,46 205,40" fill="rgba(255,232,163,0.45)"/>` : '';
+        const brakeGlow = (state.brake && state.speedMs > 0) ? `<rect x="7" y="34" width="4" height="6" rx="1" fill="#FF4D38"/>` : '';
+        busSideSvg.innerHTML = `
+          <rect x="8" y="45" width="198" height="4" rx="2" fill="rgba(0,0,0,0.32)"/>
+          ${beam}
+          <rect x="10" y="13" width="196" height="30" rx="6" fill="${b.body}" stroke="#1E1A17" stroke-width="1.8"/>
+          <rect x="12" y="10" width="176" height="5" rx="2.5" fill="${b.roof}" stroke="#1E1A17" stroke-width="1"/>
+          <rect x="10" y="35" width="196" height="4" fill="${b.stripe}"/>
+          <rect x="19" y="18" width="32" height="12" rx="2" fill="#2A3038"/>
+          <rect x="55" y="18" width="32" height="12" rx="2" fill="#2A3038"/>
+          <rect x="92" y="18" width="24" height="22" rx="2" fill="${doorColor}" stroke="#1E1A17" stroke-width="1.2"/>
+          <rect x="121" y="18" width="32" height="12" rx="2" fill="#2A3038"/>
+          <rect x="158" y="18" width="20" height="22" rx="2" fill="${doorColor}" stroke="#1E1A17" stroke-width="1.2"/>
+          <rect x="183" y="17" width="22" height="15" rx="2" fill="#2A3038"/>
+          <rect x="185" y="13.5" width="16" height="3.2" rx="1" fill="#181818"/>
+          <text x="193" y="16.2" font-size="3" font-weight="900" fill="#F5C518" text-anchor="middle">36</text>
+          ${brakeGlow}
+          <circle cx="52" cy="44" r="7.5" fill="#1E1A17"/>
+          <circle cx="52" cy="44" r="3.2" fill="#B8BEC6"/>
+          <circle cx="154" cy="44" r="7.5" fill="#1E1A17"/>
+          <circle cx="154" cy="44" r="3.2" fill="#B8BEC6"/>
+        `;
+      }
+
+      function buildFleetList() {
+        fleetListEl.innerHTML = '';
+        FLEET.forEach(b => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fleet-item' + (b.id === state.busId ? ' selected' : '');
+          btn.innerHTML = `
+            <div class="fleet-item-main">
+              <div class="fleet-item-name">${b.name}</div>
+              <div class="fleet-item-spec">${b.len.toFixed(2).replace('.', ',')} m · ${b.eng} · ${b.note}</div>
+            </div>
+            <span class="fleet-swatch" style="background:${b.body}; border-bottom-color:${b.stripe};"></span>
+          `;
+          btn.addEventListener('click', () => {
+            state.busId = b.id;
+            buildFleetList();
+            renderBusSideCard();
+            showToast(`${b.name} seçildi`);
+          });
+          fleetListEl.appendChild(btn);
+        });
+      }
+
+      function applyEngineUI() {
+        engineBtn.textContent = state.engineOn ? 'Kontak: Açık' : 'Kontak: Kapalı';
+        engineBtn.classList.toggle('engine-on', state.engineOn);
+        engineBtn.classList.toggle('engine-off', !state.engineOn);
+      }
+
+      function toggleEngine() {
+        initAudio();
+        if (!state.engineOn) {
+          state.engineOn = true;
+          playStarterCrank();
+          showToast(`${currentBus().name} çalıştırıldı`);
+        } else {
+          if (Math.abs(state.speedMs) > 0.6) {
+            showToast('Kontağı kapatmak için önce durmalısın');
+            return;
+          }
+          state.engineOn = false;
+          state.gas = false;
+          playEngineShutdown();
+          showToast('Motor durduruldu');
+        }
+        applyEngineUI();
+      }
 
       function applyModeUI() {
         const cfg = MODES[state.mode];
@@ -963,25 +794,17 @@
 
       let toastTimer = null;
       function showToast(msg, ms = 1900) {
-        toastEl.textContent = msg;
-        toastEl.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+        toastEl.textContent = msg; toastEl.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
       }
       let signTimer = null;
       function showStopSign(name, ms = 3200) {
         stopSignTitleEl.textContent = name.toLocaleUpperCase('tr-TR');
         stopSignEl.classList.add('show');
-        clearTimeout(signTimer);
-        signTimer = setTimeout(() => stopSignEl.classList.remove('show'), ms);
+        clearTimeout(signTimer); signTimer = setTimeout(() => stopSignEl.classList.remove('show'), ms);
       }
-
-      function formatClock(m) {
-        return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
-      }
-      function formatDuration(s) {
-        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-      }
+      function formatClock(m) { return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`; }
+      function formatDuration(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
       function resizeCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.floor(window.innerWidth * dpr);
@@ -993,35 +816,26 @@
 
       function getNearbyStop() {
         let best = null, bestDist = Infinity;
-        for (const s of stops) {
-          const d = Math.abs(state.dist - s.dist);
-          if (d < bestDist) { bestDist = d; best = s; }
-        }
+        for (const s of stops) { const d = Math.abs(state.dist - s.dist); if (d < bestDist) { bestDist = d; best = s; } }
         return best && bestDist <= STOP_BAY_HALF ? { stop: best, dist: bestDist } : null;
       }
 
       function toggleDoor() {
         if (!state.started || state.finished) return;
         initAudio();
-        if (Math.abs(state.speedMs) > 0.9) {
-          showToast('Kapıyı açmak için önce otobüsü durdur');
-          return;
-        }
+        if (Math.abs(state.speedMs) > 0.9) { showToast('Kapıyı açmak için önce otobüsü durdur'); return; }
         const near = getNearbyStop();
         if (!state.doorOpen) {
           if (!near) { showToast('Bir durağın sarı cebinde durmalısın'); return; }
           state.doorOpen = true;
-          playAirHiss(0.32, 0.11);
+          playPneumaticDoorOpen();
           const s = near.stop;
           showStopSign(s.name, 3200);
           if (!s.served) {
-            s.served = true;
-            state.servedCount++;
+            s.served = true; state.servedCount++;
             const alight = s.index === stops.length - 1 ? state.pax : Math.min(state.pax, Math.floor(rand() * 4));
             const board = s.index === stops.length - 1 ? 0 : s.waiting;
-            s.waiting = 0;
-            state.pax = Math.max(0, state.pax - alight + board);
-            state.totalPaxCarried += board;
+            s.waiting = 0; state.pax = Math.max(0, state.pax - alight + board); state.totalPaxCarried += board;
             if (s.index === stops.length - 1) {
               showToast(`Son durak: ${s.name} — Sefer tamam!`);
               setTimeout(finishTrip, 900);
@@ -1032,61 +846,71 @@
           }
         } else {
           state.doorOpen = false;
-          playAirHiss(0.24, 0.08);
+          playPneumaticDoorClose();
         }
+        renderBusSideCard();
         updateHud();
       }
 
       function finishTrip() {
-        state.finished = true;
-        state.gas = false; state.brake = false; state.speedMs = 0;
+        state.finished = true; state.gas = false; state.brake = false; state.speedMs = 0; state.engineOn = false;
+        applyEngineUI();
         speedWarnEl.classList.remove('show');
         statStops.textContent = `${state.servedCount}/${stops.length}`;
         statPax.textContent = String(state.totalPaxCarried);
         statTime.textContent = formatDuration(state.elapsed);
         finishOverlay.classList.remove('hidden');
-        if (engineGain && audioCtx) engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+        if (engGain && audioCtx) engGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
       }
 
       function resetGame() {
         state.finished = false; state.started = true;
+        state.engineOn = false;
         state.dist = stops[0].dist; state.speedMs = 0;
         state.doorOpen = false; state.doorAnim = 0;
         state.pax = 0; state.totalPaxCarried = 0;
         state.currentStopIdx = 0; state.servedCount = 0; state.elapsed = 0;
         state.chimePlayedIdx = -1; state.bannerShownIdx = -1;
-        state.gas = false; state.brake = false;
-        smokePuffs.length = 0;
-        stops.forEach((s, idx) => {
-          s.served = false;
-          s.waiting = idx === stops.length - 1 ? 0 : 2 + Math.floor(rand() * 6);
-        });
+        state.gas = false; state.brake = false; smokePuffs.length = 0;
+        stops.forEach((s, idx) => { s.served = false; s.waiting = idx === stops.length - 1 ? 0 : 2 + Math.floor(rand() * 6); });
         const pos = getBusWorldPos(state.dist);
         state.camX = pos.x; state.camY = pos.y; state.camAngle = pos.angle;
-        startOverlay.classList.add('hidden');
-        finishOverlay.classList.add('hidden');
-        applyModeUI();
-        initAudio();
+        startOverlay.classList.add('hidden'); finishOverlay.classList.add('hidden');
+        applyModeUI(); applyEngineUI(); renderBusSideCard(); initAudio();
         showStopSign(stops[0].name, 3000);
+        showToast('Önce üstteki Kontak butonuyla (C) motoru çalıştır!');
         updateHud();
       }
 
       function bindHold(btn, prop) {
-        const down = (e) => { e.preventDefault(); initAudio(); state[prop] = true; btn.classList.add('pressed'); };
+        const down = (e) => {
+          e.preventDefault(); initAudio();
+          if (prop === 'gas' && !state.engineOn && state.started) {
+            showToast('Önce Kontağı aç (C veya üstteki buton)');
+            return;
+          }
+          state[prop] = true; btn.classList.add('pressed');
+        };
         const up = (e) => { e.preventDefault(); state[prop] = false; btn.classList.remove('pressed'); };
-        btn.addEventListener('pointerdown', down);
-        btn.addEventListener('pointerup', up);
-        btn.addEventListener('pointercancel', up);
-        btn.addEventListener('pointerleave', up);
+        btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up);
+        btn.addEventListener('pointercancel', up); btn.addEventListener('pointerleave', up);
       }
       bindHold(btnGas, 'gas');
       bindHold(btnBrake, 'brake');
       btnDoor.addEventListener('click', toggleDoor);
+      engineBtn.addEventListener('click', toggleEngine);
+
+      busCardBtn.addEventListener('click', () => { buildFleetList(); garageOverlay.classList.remove('hidden'); });
+      closeGarageBtn.addEventListener('click', () => { garageOverlay.classList.add('hidden'); });
 
       window.addEventListener('keydown', (e) => {
-        if (e.repeat && e.code === 'Space') return;
-        if (e.code === 'ArrowUp' || e.code === 'KeyW') { initAudio(); state.gas = true; btnGas.classList.add('pressed'); }
-        else if (e.code === 'ArrowDown' || e.code === 'KeyS') { initAudio(); state.brake = true; btnBrake.classList.add('pressed'); }
+        if (e.repeat && (e.code === 'Space' || e.code === 'KeyC')) return;
+        if (e.code === 'KeyC') { toggleEngine(); }
+        else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+          initAudio();
+          if (!state.engineOn && state.started) { showToast('Önce Kontağı aç (C veya üstteki buton)'); return; }
+          state.gas = true; btnGas.classList.add('pressed');
+        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') { initAudio(); state.brake = true; btnBrake.classList.add('pressed'); }
         else if (e.code === 'Space' || e.code === 'KeyE') { e.preventDefault(); toggleDoor(); }
       });
       window.addEventListener('keyup', (e) => {
@@ -1094,24 +918,17 @@
         else if (e.code === 'ArrowDown' || e.code === 'KeyS') { state.brake = false; btnBrake.classList.remove('pressed'); }
       });
 
-      window.addEventListener('wheel', (e) => {
-        state.userZoom = Math.max(1.2, Math.min(8.5, state.userZoom * (e.deltaY > 0 ? 0.9 : 1.1)));
-      }, { passive: true });
+      window.addEventListener('wheel', (e) => { state.userZoom = Math.max(1.2, Math.min(8.5, state.userZoom * (e.deltaY > 0 ? 0.9 : 1.1))); }, { passive: true });
       zoomInBtn.addEventListener('click', () => { state.userZoom = Math.min(8.5, state.userZoom * 1.25); });
       zoomOutBtn.addEventListener('click', () => { state.userZoom = Math.max(1.2, state.userZoom * 0.8); });
 
       pickReal.addEventListener('click', () => { state.mode = 'realistic'; applyModeUI(); });
       pickArcade.addEventListener('click', () => { state.mode = 'arcade'; applyModeUI(); });
       modeBtn.addEventListener('click', () => {
-        state.mode = state.mode === 'realistic' ? 'arcade' : 'realistic';
-        applyModeUI();
+        state.mode = state.mode === 'realistic' ? 'arcade' : 'realistic'; applyModeUI();
         showToast(state.mode === 'arcade' ? 'Rahat mod: Seri kontrol, hız sınırı yok' : 'Gerçekçi mod: Ağır fizik, 50 km/s sınırı');
       });
-
-      timeSlider.addEventListener('input', () => {
-        state.timeOfDay = Number(timeSlider.value);
-        timeLabelEl.textContent = formatClock(state.timeOfDay);
-      });
+      timeSlider.addEventListener('input', () => { state.timeOfDay = Number(timeSlider.value); timeLabelEl.textContent = formatClock(state.timeOfDay); renderBusSideCard(); });
       camBtn.addEventListener('click', () => {
         state.rotateCam = !state.rotateCam;
         camBtn.textContent = state.rotateCam ? 'Kamera: Dönen' : 'Kamera: Sabit';
@@ -1121,15 +938,14 @@
         initAudio(); muted = !muted;
         muteBtn.textContent = muted ? 'Ses: Kapalı' : 'Ses: Açık';
         muteBtn.classList.toggle('active', muted);
-        if (muted && engineGain && audioCtx) engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+        if (muted && engGain && audioCtx) engGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
       });
       startBtn.addEventListener('click', resetGame);
       restartBtn.addEventListener('click', resetGame);
 
       function getCurrentScale() {
         const speedKmh = Math.abs(state.speedMs * 3.6);
-        const autoPullback = 1 - Math.min(0.24, (speedKmh / 90) * 0.24);
-        return state.userZoom * autoPullback;
+        return state.userZoom * (1 - Math.min(0.24, (speedKmh / 90) * 0.24));
       }
 
       function updateHud() {
@@ -1142,7 +958,7 @@
         speedValEl.textContent = String(kmhAbs);
         speedValEl.classList.toggle('over', isOver);
         speedValEl.classList.toggle('rev', isRev);
-        gearBadgeEl.textContent = isRev ? 'R' : (kmhAbs === 0 ? 'N' : 'D');
+        gearBadgeEl.textContent = !state.engineOn ? 'P' : (isRev ? 'R' : (kmhAbs === 0 ? 'N' : 'D'));
         gearBadgeEl.classList.toggle('rev', isRev);
         speedWarnEl.classList.toggle('show', isOver);
 
@@ -1165,22 +981,20 @@
         btnDoor.classList.toggle('ready', canOpen);
         btnDoor.classList.toggle('open', state.doorOpen);
         doorBtnText.textContent = state.doorOpen ? 'KAPAT' : (canOpen ? 'AÇ' : 'KAPI');
-
-        const sc = getCurrentScale();
-        const barMeters = sc < 2.2 ? 50 : (sc < 4.5 ? 25 : 10);
-        scaleLineEl.style.width = `${Math.round(barMeters * sc)}px`;
-        scaleLabelEl.textContent = `${barMeters} m`;
       }
 
       let lastTs = performance.now();
       function update(dt) {
         if (!state.started || state.finished) return;
         const cfg = MODES[state.mode];
+        const bus = currentBus();
         state.elapsed += dt;
         state.doorAnim += ((state.doorOpen ? 1 : 0) - state.doorAnim) * Math.min(1, dt * 8);
 
-        if (state.doorOpen) {
-          state.speedMs = 0;
+        if (state.doorOpen || !state.engineOn) {
+          if (state.speedMs > 0) state.speedMs = Math.max(0, state.speedMs - (state.brake ? cfg.brakeDecel : cfg.drag) * dt);
+          else if (state.speedMs < 0) state.speedMs = Math.min(0, state.speedMs + (state.brake ? cfg.brakeDecel : cfg.drag) * dt);
+          if (state.doorOpen) state.speedMs = 0;
         } else if (state.gas && !state.brake) {
           state.speedMs = state.speedMs < 0
             ? Math.min(0, state.speedMs + cfg.brakeDecel * dt)
@@ -1195,60 +1009,59 @@
         }
 
         state.dist = Math.max(0, Math.min(totalLength - 8, state.dist + state.speedMs * dt));
-        if ((state.dist <= 0.1 && state.speedMs < 0) || (state.dist >= totalLength - 8.2 && state.speedMs > 0)) {
-          state.speedMs = 0;
-        }
+        if ((state.dist <= 0.1 && state.speedMs < 0) || (state.dist >= totalLength - 8.2 && state.speedMs > 0)) state.speedMs = 0;
 
         if (cfg.enforceLimit && state.speedMs * 3.6 > SPEED_LIMIT_KMH + 0.5 && state.elapsed - lastWarnBeep > 1.4) {
-          lastWarnBeep = state.elapsed;
-          playSpeedBeep();
+          lastWarnBeep = state.elapsed; playSpeedBeep();
         }
 
         const nextStop = stops[state.currentStopIdx];
         if (nextStop && !nextStop.served) {
           if (state.chimePlayedIdx !== nextStop.index && state.dist >= nextStop.dist - 65 && state.dist < nextStop.dist + 10) {
-            state.chimePlayedIdx = nextStop.index;
-            playChime();
+            state.chimePlayedIdx = nextStop.index; playChime();
           }
           if (state.bannerShownIdx !== nextStop.index && Math.abs(state.dist - nextStop.dist) <= STOP_BAY_HALF) {
-            state.bannerShownIdx = nextStop.index;
-            showStopSign(nextStop.name, 3200);
+            state.bannerShownIdx = nextStop.index; showStopSign(nextStop.name, 3200);
           }
         }
 
+        // Exhaust smoke (also faint idle puff when engine is running!)
         const busPos = getBusWorldPos(state.dist);
-        const isAccel = !state.doorOpen && ((state.gas && state.speedMs >= -0.2) || (state.brake && state.speedMs < -0.2));
-        if (isAccel) {
+        const isAccel = state.engineOn && !state.doorOpen && ((state.gas && state.speedMs >= -0.2) || (state.brake && state.speedMs < -0.2));
+        if (state.engineOn) {
           smokeTimer -= dt;
           if (smokeTimer <= 0) {
-            spawnExhaust(busPos, busPos.angle, Math.abs(state.speedMs) < 7 ? 1.0 : 0.45);
-            smokeTimer = Math.abs(state.speedMs) < 5 ? 0.1 : 0.2;
+            spawnExhaust(busPos, busPos.angle, bus, isAccel ? 1.0 : 0.35);
+            smokeTimer = isAccel ? (Math.abs(state.speedMs) < 5 ? 0.1 : 0.19) : 0.55;
           }
         }
         for (let i = smokePuffs.length - 1; i >= 0; i--) {
-          const p = smokePuffs[i];
-          p.life += dt;
-          p.x += p.vx * dt; p.y += p.vy * dt;
-          p.vx *= (1 - dt * 1.8); p.vy *= (1 - dt * 1.8);
-          p.r += dt * 2.1;
+          const p = smokePuffs[i]; p.life += dt;
+          p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= (1 - dt * 1.8); p.vy *= (1 - dt * 1.8); p.r += dt * 2.1;
           if (p.life >= p.maxLife) smokePuffs.splice(i, 1);
         }
 
-        if (engineOsc && engineGain && audioCtx) {
-          if (muted) engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.06);
-          else {
-            const ratio = Math.min(1, Math.abs(state.speedMs) / cfg.maxFwdMs);
-            engineOsc.frequency.setTargetAtTime(46 + ratio * 84, audioCtx.currentTime, 0.08);
-            engineGain.gain.setTargetAtTime(0.018 + ratio * 0.04, audioCtx.currentTime, 0.08);
+        // Dynamic diesel engine audio with automatic gear-shift modulation
+        if (engOsc1 && engOsc2 && engSub && engGain && engFilter && audioCtx) {
+          if (muted || !state.engineOn) {
+            engGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+          } else {
+            const speedNorm = Math.min(1, Math.abs(state.speedMs) / cfg.maxFwdMs);
+            const gearProgress = (speedNorm * bus.shiftCount) % 1;
+            const rpmFactor = Math.abs(state.speedMs) < 0.6 ? 0.0 : (0.3 + gearProgress * 0.7);
+            const load = state.gas ? 1.0 : 0.35;
+            const base = bus.baseFreq + rpmFactor * 46 + speedNorm * 14;
+            engOsc1.frequency.setTargetAtTime(base, audioCtx.currentTime, 0.06);
+            engOsc2.frequency.setTargetAtTime(base * 2.0, audioCtx.currentTime, 0.06);
+            engSub.frequency.setTargetAtTime(base * 0.52, audioCtx.currentTime, 0.06);
+            engFilter.frequency.setTargetAtTime(120 + rpmFactor * 260 * load, audioCtx.currentTime, 0.07);
+            engGain.gain.setTargetAtTime(0.024 + rpmFactor * 0.03 * load, audioCtx.currentTime, 0.07);
           }
         }
 
         const lookAhead = 14 + (state.speedMs / cfg.maxFwdMs) * 28;
-        const tx = busPos.x + Math.cos(busPos.angle) * lookAhead;
-        const ty = busPos.y + Math.sin(busPos.angle) * lookAhead;
-        state.camX += (tx - state.camX) * Math.min(1, dt * 6);
-        state.camY += (ty - state.camY) * Math.min(1, dt * 6);
-
+        state.camX += (busPos.x + Math.cos(busPos.angle) * lookAhead - state.camX) * Math.min(1, dt * 6);
+        state.camY += (busPos.y + Math.sin(busPos.angle) * lookAhead - state.camY) * Math.min(1, dt * 6);
         let dAngle = busPos.angle - state.camAngle;
         while (dAngle > Math.PI) dAngle -= Math.PI * 2;
         while (dAngle < -Math.PI) dAngle += Math.PI * 2;
@@ -1257,266 +1070,159 @@
         updateHud();
       }
 
-      // ---------- Drawing helpers ----------
-      function drawPoly(pts) {
-        ctx.beginPath();
-        for (let i = 0; i < pts.length; i++) {
-          if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
-          else ctx.lineTo(pts[i].x, pts[i].y);
-        }
-        ctx.closePath();
-      }
+      // ---------- Render ----------
+      function drawPoly(pts) { ctx.beginPath(); for (let i = 0; i < pts.length; i++) { if (i === 0) ctx.moveTo(pts[i].x, pts[i].y); else ctx.lineTo(pts[i].x, pts[i].y); } ctx.closePath(); }
       function drawRR(x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
+        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
       }
-      function strokePath(pts) {
-        ctx.beginPath();
-        for (let i = 0; i < pts.length; i++) {
-          if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
-          else ctx.lineTo(pts[i].x, pts[i].y);
-        }
-        ctx.stroke();
-      }
+      function strokePath(pts) { ctx.beginPath(); for (let i = 0; i < pts.length; i++) { if (i === 0) ctx.moveTo(pts[i].x, pts[i].y); else ctx.lineTo(pts[i].x, pts[i].y); } ctx.stroke(); }
 
       function render() {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+        const w = window.innerWidth, h = window.innerHeight;
         const pal = getPalette(state.timeOfDay);
         const scale = getCurrentScale();
         const cullRadius = (Math.hypot(w, h) * 0.55) / scale + 60;
+        const bus = currentBus();
 
-        ctx.fillStyle = pal.ground;
-        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = pal.ground; ctx.fillRect(0, 0, w, h);
 
         ctx.save();
-        ctx.translate(w / 2, h / 2);
-        ctx.scale(scale, scale);
+        ctx.translate(w / 2, h / 2); ctx.scale(scale, scale);
         if (state.rotateCam) ctx.rotate(-state.camAngle - Math.PI / 2);
         ctx.translate(-state.camX, -state.camY);
 
-        // 1. Parks
+        // Parks
         ctx.fillStyle = pal.park;
-        for (const pk of osmParks) {
-          if (Math.hypot(pk.cx - state.camX, pk.cy - state.camY) > cullRadius + pk.r) continue;
-          drawPoly(pk.pts);
-          ctx.fill();
-        }
+        for (const pk of osmParks) { if (Math.hypot(pk.cx - state.camX, pk.cy - state.camY) > cullRadius + pk.r) continue; drawPoly(pk.pts); ctx.fill(); }
 
-        // 2. Unified roads — PASS A: subtle casing border for all roads + route
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        // Unified roads
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         const visibleRoads = [];
-        for (const rd of osmRoads) {
-          if (Math.hypot(rd.cx - state.camX, rd.cy - state.camY) <= cullRadius + rd.r) visibleRoads.push(rd);
-        }
+        for (const rd of osmRoads) { if (Math.hypot(rd.cx - state.camX, rd.cy - state.camY) <= cullRadius + rd.r) visibleRoads.push(rd); }
         ctx.strokeStyle = pal.roadEdge;
-        for (const rd of visibleRoads) {
-          ctx.lineWidth = rd.w + 1.0;
-          strokePath(rd.pts);
-        }
-        ctx.lineWidth = ROUTE_ROAD_WIDTH + 1.0;
-        strokePath(routePoints);
+        for (const rd of visibleRoads) { ctx.lineWidth = rd.w + 1.0; strokePath(rd.pts); }
+        ctx.lineWidth = ROUTE_ROAD_WIDTH + 1.0; strokePath(routePoints);
 
-        // 2. Unified roads — PASS B: same exact asphalt gray for all roads & 36 avenue!
         ctx.strokeStyle = pal.road;
-        for (const rd of visibleRoads) {
-          ctx.lineWidth = rd.w;
-          strokePath(rd.pts);
-        }
-        ctx.lineWidth = ROUTE_ROAD_WIDTH;
-        strokePath(routePoints);
+        for (const rd of visibleRoads) { ctx.lineWidth = rd.w; strokePath(rd.pts); }
+        ctx.lineWidth = ROUTE_ROAD_WIDTH; strokePath(routePoints);
 
-        // Subtle white dashed centerlines on other wide streets so the network feels cohesive
-        ctx.strokeStyle = 'rgba(255, 248, 232, 0.22)';
-        ctx.lineWidth = 0.28;
-        ctx.setLineDash([3.5, 4.5]);
-        for (const rd of visibleRoads) {
-          if (rd.w >= 9.5) strokePath(rd.pts);
-        }
+        ctx.strokeStyle = 'rgba(255, 248, 232, 0.22)'; ctx.lineWidth = 0.28; ctx.setLineDash([3.5, 4.5]);
+        for (const rd of visibleRoads) { if (rd.w >= 9.5) strokePath(rd.pts); }
         ctx.setLineDash([]);
 
-        // Route 36 subtle dashed centerline (right lane for bus, left lane for future oncoming traffic)
-        ctx.strokeStyle = pal.route;
-        ctx.globalAlpha = pal.nightAlpha > 0.4 ? 0.72 : 0.62;
-        ctx.lineWidth = 0.45;
-        ctx.setLineDash([4.2, 4.2]);
-        strokePath(routePoints);
-        ctx.setLineDash([]);
-        ctx.globalAlpha = 1;
+        ctx.strokeStyle = pal.route; ctx.globalAlpha = pal.nightAlpha > 0.4 ? 0.72 : 0.62;
+        ctx.lineWidth = 0.45; ctx.setLineDash([4.2, 4.2]); strokePath(routePoints);
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
 
-        // 3. Merged urban building blocks (3,548 clean blocks, zero road intrusion!)
+        // Merged building blocks
         const visibleBld = [];
-        for (const b of osmBuildings) {
-          if (Math.hypot(b.cx - state.camX, b.cy - state.camY) <= cullRadius + b.r) visibleBld.push(b);
-        }
-        // Subtle shadow/edge pass
-        ctx.fillStyle = pal.buildingEdge;
-        ctx.save();
-        ctx.translate(0.55, 0.65);
+        for (const b of osmBuildings) { if (Math.hypot(b.cx - state.camX, b.cy - state.camY) <= cullRadius + b.r) visibleBld.push(b); }
+        ctx.fillStyle = pal.buildingEdge; ctx.save(); ctx.translate(0.55, 0.65);
         for (const b of visibleBld) { drawPoly(b.pts); ctx.fill(); }
         ctx.restore();
-
-        // Main unified building fill pass
         ctx.fillStyle = pal.building;
         for (const b of visibleBld) { drawPoly(b.pts); ctx.fill(); }
 
-        // 4. Stops & minimalist red-pole / yellow IETT signs on the map
+        // Stops
         for (const s of stops) {
           if (Math.hypot(s.x - state.camX, s.y - state.camY) > cullRadius + 40) continue;
           const isNext = s.index === state.currentStopIdx;
-          ctx.save();
-          ctx.translate(s.x, s.y);
-          ctx.rotate(s.angle);
-
-          ctx.fillStyle = s.served
-            ? 'rgba(122, 226, 179, 0.34)'
-            : (isNext ? 'rgba(245, 197, 24, 0.44)' : 'rgba(255, 248, 235, 0.16)');
+          ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.angle);
+          ctx.fillStyle = s.served ? 'rgba(122, 226, 179, 0.34)' : (isNext ? 'rgba(245, 197, 24, 0.44)' : 'rgba(255, 248, 235, 0.16)');
           ctx.strokeStyle = s.served ? '#7AE2B3' : (isNext ? '#F5C518' : 'rgba(255, 248, 235, 0.5)');
-          ctx.lineWidth = isNext ? 0.55 : 0.35;
-          drawRR(-8, 1.0, 16, 3.8, 0.8);
-          ctx.fill();
-          ctx.stroke();
+          ctx.lineWidth = isNext ? 0.55 : 0.35; drawRR(-8, 1.0, 16, 3.8, 0.8); ctx.fill(); ctx.stroke();
 
           if (pal.nightAlpha > 0.15) {
             const grad = ctx.createRadialGradient(0, 5.5, 0.4, 0, 5.5, 11);
-            grad.addColorStop(0, `rgba(255, 210, 110, ${0.46 * pal.nightAlpha})`);
-            grad.addColorStop(1, 'rgba(255, 210, 110, 0)');
-            ctx.fillStyle = grad;
-            ctx.beginPath(); ctx.arc(0, 5.5, 11, 0, Math.PI * 2); ctx.fill();
+            grad.addColorStop(0, `rgba(255, 210, 110, ${0.46 * pal.nightAlpha})`); grad.addColorStop(1, 'rgba(255, 210, 110, 0)');
+            ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 5.5, 11, 0, Math.PI * 2); ctx.fill();
           }
 
-          // Mini red pole marker right on the curb
-          ctx.fillStyle = '#D63327';
-          ctx.strokeStyle = '#1E1A17';
-          ctx.lineWidth = 0.25;
+          ctx.fillStyle = '#D63327'; ctx.strokeStyle = '#1E1A17'; ctx.lineWidth = 0.25;
           ctx.beginPath(); ctx.arc(0, 5.9, 1.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
           if (s.waiting > 0 && !s.served) {
             ctx.fillStyle = '#FFF8EB';
             const cols = Math.min(s.waiting, 4);
             for (let k = 0; k < s.waiting; k++) {
-              ctx.beginPath();
-              ctx.arc(-2.6 + (k % cols) * 1.6, 8.2 + Math.floor(k / cols) * 1.5, 0.48, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.beginPath(); ctx.arc(-2.6 + (k % cols) * 1.6, 8.2 + Math.floor(k / cols) * 1.5, 0.48, 0, Math.PI * 2); ctx.fill();
             }
           }
           ctx.restore();
 
-          // Upright mini IETT-style stop tag on screen
-          ctx.save();
-          ctx.translate(s.x, s.y);
+          ctx.save(); ctx.translate(s.x, s.y);
           if (state.rotateCam) ctx.rotate(state.camAngle + Math.PI / 2);
           ctx.scale(1 / scale, 1 / scale);
           ctx.font = isNext ? '800 11px -apple-system, BlinkMacSystemFont, sans-serif' : '700 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
           const tw = ctx.measureText(s.name).width;
-          // Red pole accent bar + yellow/dark tag
-          const lx = 18, ly = -24;
           ctx.fillStyle = isNext ? '#F6C519' : 'rgba(24, 20, 18, 0.72)';
-          ctx.strokeStyle = '#1E1A17';
-          ctx.lineWidth = isNext ? 2 : 1;
-          drawRR(lx - 4, ly - 10, tw + 16, 20, 5);
-          ctx.fill();
-          ctx.stroke();
-          // Tiny red pole stripe on left edge
-          ctx.fillStyle = '#D63327';
-          ctx.fillRect(lx - 4, ly - 8, 4, 16);
-          ctx.fillStyle = isNext ? '#1E1A17' : '#FFF8EB';
-          ctx.fillText(s.name, lx + 5, ly + 4);
+          ctx.strokeStyle = '#1E1A17'; ctx.lineWidth = isNext ? 2 : 1;
+          drawRR(14, -34, tw + 16, 20, 5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#D63327'; ctx.fillRect(14, -32, 4, 16);
+          ctx.fillStyle = isNext ? '#1E1A17' : '#FFF8EB'; ctx.fillText(s.name, 23, -20);
           ctx.restore();
         }
 
-        // 5. Exhaust smoke puffs
+        // Exhaust smoke
         for (const p of smokePuffs) {
           const t = p.life / p.maxLife;
-          ctx.fillStyle = pal.nightAlpha > 0.4
-            ? `rgba(180, 190, 215, ${(1 - t) * p.alpha})`
-            : `rgba(255, 248, 232, ${(1 - t) * p.alpha})`;
+          ctx.fillStyle = pal.nightAlpha > 0.4 ? `rgba(180, 190, 215, ${(1 - t) * p.alpha})` : `rgba(255, 248, 232, ${(1 - t) * p.alpha})`;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
 
-        // 6. Real-scale 12m x 2.55m IETT bus (right lane)
+        // Selected real-model bus on right lane
         const bp = getBusWorldPos(state.dist);
-        ctx.save();
-        ctx.translate(bp.x, bp.y);
-        ctx.rotate(bp.angle);
+        ctx.save(); ctx.translate(bp.x, bp.y); ctx.rotate(bp.angle);
 
-        if (pal.nightAlpha > 0.12) {
-          const beam = ctx.createLinearGradient(BUS_LEN * 0.45, 0, 38, 0);
-          beam.addColorStop(0, `rgba(255, 232, 163, ${0.48 * pal.nightAlpha})`);
-          beam.addColorStop(1, 'rgba(255, 232, 163, 0)');
-          ctx.fillStyle = beam;
-          ctx.beginPath();
-          ctx.moveTo(BUS_LEN * 0.45, -1.0);
-          ctx.lineTo(38, -8.5);
-          ctx.lineTo(38, 8.5);
-          ctx.lineTo(BUS_LEN * 0.45, 1.0);
+        if (pal.nightAlpha > 0.12 && state.engineOn) {
+          const beam = ctx.createLinearGradient(bus.len * 0.45, 0, 38, 0);
+          beam.addColorStop(0, `rgba(255, 232, 163, ${0.48 * pal.nightAlpha})`); beam.addColorStop(1, 'rgba(255, 232, 163, 0)');
+          ctx.fillStyle = beam; ctx.beginPath();
+          ctx.moveTo(bus.len * 0.45, -1.0); ctx.lineTo(38, -8.5); ctx.lineTo(38, 8.5); ctx.lineTo(bus.len * 0.45, 1.0);
           ctx.closePath(); ctx.fill();
         }
 
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-        drawRR(-BUS_LEN / 2 + 0.3, -BUS_WID / 2 + 0.4, BUS_LEN, BUS_WID, 0.7);
-        ctx.fill();
-
-        ctx.fillStyle = '#F5C518';
-        drawRR(-BUS_LEN / 2, -BUS_WID / 2, BUS_LEN, BUS_WID, 0.65);
-        ctx.fill();
-
-        ctx.fillStyle = '#FFF7E4';
-        drawRR(-BUS_LEN * 0.4, -BUS_WID * 0.38, BUS_LEN * 0.76, BUS_WID * 0.76, 0.4);
-        ctx.fill();
-
-        ctx.fillStyle = '#2B2623';
-        drawRR(BUS_LEN * 0.38, -BUS_WID * 0.4, 1.0, BUS_WID * 0.8, 0.2);
-        ctx.fill();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)'; drawRR(-bus.len / 2 + 0.3, -bus.wid / 2 + 0.4, bus.len, bus.wid, 0.7); ctx.fill();
+        ctx.fillStyle = bus.body; drawRR(-bus.len / 2, -bus.wid / 2, bus.len, bus.wid, 0.65); ctx.fill();
+        ctx.fillStyle = bus.roof; drawRR(-bus.len * 0.4, -bus.wid * 0.38, bus.len * 0.76, bus.wid * 0.76, 0.4); ctx.fill();
+        ctx.fillStyle = bus.stripe; ctx.fillRect(-bus.len * 0.36, -bus.wid * 0.47, bus.len * 0.72, 0.22); ctx.fillRect(-bus.len * 0.36, bus.wid * 0.47 - 0.22, bus.len * 0.72, 0.22);
+        ctx.fillStyle = '#2B2623'; drawRR(bus.len * 0.38, -bus.wid * 0.4, 1.0, bus.wid * 0.8, 0.2); ctx.fill();
 
         if ((state.brake && state.speedMs > 0) || Math.abs(state.speedMs) < 0.25) {
           ctx.fillStyle = '#FF4D38';
-          ctx.fillRect(-BUS_LEN / 2 - 0.15, -BUS_WID * 0.42, 0.35, 0.55);
-          ctx.fillRect(-BUS_LEN / 2 - 0.15, BUS_WID * 0.42 - 0.55, 0.35, 0.55);
+          ctx.fillRect(-bus.len / 2 - 0.15, -bus.wid * 0.42, 0.35, 0.55);
+          ctx.fillRect(-bus.len / 2 - 0.15, bus.wid * 0.42 - 0.55, 0.35, 0.55);
         }
         if (state.speedMs < -0.2) {
           ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(-BUS_LEN / 2 - 0.2, -BUS_WID * 0.22, 0.35, 0.4);
-          ctx.fillRect(-BUS_LEN / 2 - 0.2, BUS_WID * 0.22 - 0.4, 0.35, 0.4);
+          ctx.fillRect(-bus.len / 2 - 0.2, -bus.wid * 0.22, 0.35, 0.4);
+          ctx.fillRect(-bus.len / 2 - 0.2, bus.wid * 0.22 - 0.4, 0.35, 0.4);
         }
         if (state.doorAnim > 0.05) {
           ctx.fillStyle = '#7AE2B3';
           const dw = 1.1 * state.doorAnim;
-          ctx.fillRect(-2.4, BUS_WID / 2 - 0.1, dw, 0.55);
-          ctx.fillRect(2.0, BUS_WID / 2 - 0.1, dw, 0.55);
+          ctx.fillRect(-2.4, bus.wid / 2 - 0.1, dw, 0.55);
+          ctx.fillRect(2.0, bus.wid / 2 - 0.1, dw, 0.55);
         }
-
         ctx.restore();
         ctx.restore();
       }
 
       function loop(ts) {
         const dt = Math.min(0.05, (ts - lastTs) / 1000);
-        lastTs = ts;
-        update(dt);
-        render();
+        lastTs = ts; update(dt); render();
         rafId = requestAnimationFrame(loop);
       }
 
       timeLabelEl.textContent = formatClock(state.timeOfDay);
-      applyModeUI();
-      updateHud();
+      applyModeUI(); applyEngineUI(); renderBusSideCard(); updateHud();
       let rafId = null;
-      function startLoop() {
-        if (rafId !== null) cancelAnimationFrame(rafId);
-        lastTs = performance.now();
-        rafId = requestAnimationFrame(loop);
-      }
+      function startLoop() { if (rafId !== null) cancelAnimationFrame(rafId); lastTs = performance.now(); rafId = requestAnimationFrame(loop); }
       window.addEventListener('load', () => { resizeCanvas(); startLoop(); });
       startLoop();
     })();
