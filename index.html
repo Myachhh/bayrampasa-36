@@ -413,10 +413,10 @@
     }
     .set-toggle-btn.on { background: #F5C518; color: #16181D; border-color: #F5C518; }
     .steer-wheel-wrap {
-      position: fixed; left: 24px; bottom: 26px; z-index: 48;
-      width: 148px; height: 148px; display: none; align-items: center; justify-content: center;
+      position: fixed; left: 22px; bottom: 138px; z-index: 48;
+      width: 144px; height: 144px; display: none; align-items: center; justify-content: center;
       touch-action: none; user-select: none; cursor: grab;
-      filter: drop-shadow(0 10px 22px rgba(0,0,0,0.62));
+      filter: drop-shadow(0 10px 22px rgba(0,0,0,0.62)) contrast(1.06) brightness(1.02);
     }
     .steer-wheel-wrap.show { display: flex; }
     .steer-wheel-wrap:active { cursor: grabbing; }
@@ -498,8 +498,8 @@
     <div class="set-row"><div class="set-lbl"><span>Akbil / Kart Sesi</span><span id="volCardLbl">%72</span></div><input id="volCard" type="range" min="0" max="100" value="72"/></div>
     <div class="set-row"><div class="set-lbl"><span>Yağmur / Silecek Sesi</span><span id="volRainLbl">%55</span></div><input id="volRain" type="range" min="0" max="100" value="55"/></div>
     <div class="set-row" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.1);">
-      <div class="set-lbl"><span>Trafik Yoğunluğu</span><span id="trafficPctLbl">%80</span></div>
-      <input id="trafficPctSlider" type="range" min="0" max="150" value="80"/>
+      <div class="set-lbl"><span>Trafik Yoğunluğu</span><span id="trafficPctLbl">%100</span></div>
+      <input id="trafficPctSlider" type="range" min="0" max="200" value="100"/>
     </div>
     <div class="set-toggle-row">
       <span>Araç Çarpışması</span>
@@ -943,24 +943,28 @@
       const VEHICLE_SPECS = {
         sedan:    { len: 4.45, wid: 1.82, spdMin: 10.0, spdSpan: 4.4 },
         suv:      { len: 4.70, wid: 1.98, spdMin: 9.6,  spdSpan: 4.0 },
-        kamyonet: { len: 5.25, wid: 2.06, spdMin: 8.6,  spdSpan: 2.8 },
+        minibus:  { len: 6.10, wid: 2.10, spdMin: 9.0,  spdSpan: 3.4 },
+        panelvan: { len: 5.35, wid: 2.04, spdMin: 9.2,  spdSpan: 3.2 },
+        kamyonet: { len: 5.45, wid: 2.08, spdMin: 8.4,  spdSpan: 2.8 },
         bus:      { len: 12.0, wid: 2.55, spdMin: 8.0,  spdSpan: 2.4 }
       };
       function pickVehicleType(i, isBus) {
         if (isBus) return 'bus';
-        const m = i % 7;
-        if (m === 1 || m === 4) return 'suv';
-        if (m === 6) return 'kamyonet';
+        const m = i % 10;
+        if (m === 1 || m === 5) return 'suv';
+        if (m === 3) return 'minibus';
+        if (m === 7) return 'panelvan';
+        if (m === 9) return 'kamyonet';
         return 'sedan';
       }
       const oncoming = [];
-      for (let i = 0; i < 48; i++) {
+      for (let i = 0; i < 60; i++) {
         const isBus = (i % 9 === 3);
         const vType = pickVehicleType(i, isBus);
         const sp = VEHICLE_SPECS[vType];
         oncoming.push({
           isBus, vType,
-          dist: (i / 48) * totalLength + rand() * 90,
+          dist: (i / 60) * totalLength + rand() * 80,
           baseSpeed: sp.spdMin + rand() * sp.spdSpan,
           speed: sp.spdMin + 1.2,
           braking: false, stuckTime: 0,
@@ -970,13 +974,13 @@
         });
       }
       const sameLane = [];
-      for (let i = 0; i < 26; i++) {
+      for (let i = 0; i < 36; i++) {
         const isBus = (i === 4 || i === 11 || i === 19);
         const vType = pickVehicleType(i + 2, isBus);
         const sp = VEHICLE_SPECS[vType];
         sameLane.push({
           isBus, vType,
-          dist: ((stops[0].dist + 65) + (i / 26) * (totalLength - stops[0].dist - 120)) % (totalLength - 30),
+          dist: ((stops[0].dist + 65) + (i / 36) * (totalLength - stops[0].dist - 120)) % (totalLength - 30),
           baseSpeed: Math.max(7.2, sp.spdMin - 0.6) + rand() * sp.spdSpan,
           speed: sp.spdMin,
           braking: false, stuckTime: 0,
@@ -1060,10 +1064,10 @@
             rain: typeof s.rain === 'number' ? s.rain : 0.55,
             wheelEnabled: Boolean(s.wheelEnabled),
             collisionEnabled: s.collisionEnabled !== undefined ? Boolean(s.collisionEnabled) : true,
-            trafficPct: typeof s.trafficPct === 'number' ? s.trafficPct : 80
+            trafficPct: typeof s.trafficPct === 'number' ? s.trafficPct : 100
           };
         } catch(e) {
-          return { anons: 0.86, engine: 0.80, horn: 0.58, card: 0.72, rain: 0.55, wheelEnabled: false, collisionEnabled: true, trafficPct: 80 };
+          return { anons: 0.86, engine: 0.80, horn: 0.58, card: 0.72, rain: 0.55, wheelEnabled: false, collisionEnabled: true, trafficPct: 100 };
         }
       })();
       function saveSettings() {
@@ -2808,6 +2812,64 @@
       }
 
       function miniFrontSvg(b) {
+        if (b.id === 'new_conecto') {
+          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="32" height="33" rx="4" fill="#F8F8F6" stroke="#181818" stroke-width="1"/>
+            <rect x="6" y="5" width="28" height="14" rx="2" fill="#171C22"/>
+            <rect x="10" y="6.5" width="20" height="3.2" rx="0.6" fill="#0F0F10"/>
+            <text x="20" y="9.1" font-size="2.8" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            <path d="M4 19.5 L36 19.5 L36 33 Q36 36 33 36 L7 36 Q4 36 4 33 Z" fill="#F6CC24"/>
+            <path d="M8 22.5 L32 22.5 L29.5 27.5 L10.5 27.5 Z" fill="#15181C"/>
+            <circle cx="20" cy="25" r="2.6" fill="none" stroke="#DDE2E6" stroke-width="0.7"/>
+            <rect x="5" y="22.5" width="3.2" height="5.5" rx="0.8" fill="#15181C"/>
+            <rect x="31.8" y="22.5" width="3.2" height="5.5" rx="0.8" fill="#15181C"/>
+            <rect x="13" y="31" width="14" height="3.2" rx="0.5" fill="#FFF" stroke="#181818" stroke-width="0.5"/>
+            <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
+          </svg>`;
+        }
+        if (b.id === 'conecto') {
+          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="32" height="33" rx="4" fill="#F8F8F6" stroke="#181818" stroke-width="1"/>
+            <rect x="6" y="5" width="28" height="14" rx="2" fill="#171C22"/>
+            <rect x="10" y="6.5" width="20" height="3.2" rx="0.6" fill="#0F0F10"/>
+            <text x="20" y="9.1" font-size="2.8" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            <path d="M4 19.5 L36 19.5 L36 33 Q36 36 33 36 L7 36 Q4 36 4 33 Z" fill="#F4CA26"/>
+            <rect x="10" y="22.8" width="20" height="4.2" rx="0.8" fill="#1B1E22"/>
+            <circle cx="20" cy="24.9" r="2.2" fill="none" stroke="#DDE2E6" stroke-width="0.65"/>
+            <circle cx="7.5" cy="24.8" r="1.4" fill="#FFF"/><circle cx="32.5" cy="24.8" r="1.4" fill="#FFF"/>
+            <rect x="13" y="31" width="14" height="3.2" rx="0.5" fill="#FFF" stroke="#181818" stroke-width="0.5"/>
+            <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
+          </svg>`;
+        }
+        if (b.id === 'citiport_2') {
+          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="32" height="33" rx="4" fill="#F8F8F6" stroke="#181818" stroke-width="1"/>
+            <rect x="6" y="5" width="28" height="14" rx="2" fill="#171C22"/>
+            <rect x="10" y="6.5" width="20" height="3.2" rx="0.6" fill="#0F0F10"/>
+            <text x="20" y="9.1" font-size="2.8" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            <path d="M4 19 L36 19 L36 33 Q36 36 33 36 L7 36 Q4 36 4 33 Z" fill="#F6CC24"/>
+            <path d="M7.5 19 L32.5 19 L28.5 25.5 Q20 27.5 11.5 25.5 Z" fill="#15181C"/>
+            <text x="20" y="24" font-size="3" font-weight="900" fill="#FFFFFF" text-anchor="middle">ISUZU</text>
+            <polyline points="5.5,23.5 8.5,26 11,26.4" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
+            <polyline points="34.5,23.5 31.5,26 29,26.4" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
+            <rect x="13" y="31" width="14" height="3.2" rx="0.5" fill="#FFF" stroke="#181818" stroke-width="0.5"/>
+            <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
+          </svg>`;
+        }
+        if (b.id === 'citiport') {
+          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="32" height="33" rx="4" fill="#F8F8F6" stroke="#181818" stroke-width="1"/>
+            <rect x="6" y="5" width="28" height="14" rx="2" fill="#171C22"/>
+            <rect x="10" y="6.5" width="20" height="3.2" rx="0.6" fill="#0F0F10"/>
+            <text x="20" y="9.1" font-size="2.8" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            <path d="M4 20 Q20 24 36 20 L36 33 Q36 36 33 36 L7 36 Q4 36 4 33 Z" fill="#F6CC24"/>
+            <text x="20" y="27.2" font-size="3.1" font-weight="900" fill="#B82A26" text-anchor="middle">ISUZU</text>
+            <polygon points="5,23.5 13,27.5 5.5,27.5" fill="#15181C"/>
+            <polygon points="35,23.5 27,27.5 34.5,27.5" fill="#15181C"/>
+            <rect x="13" y="31" width="14" height="3.2" rx="0.5" fill="#FFF" stroke="#181818" stroke-width="0.5"/>
+            <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
+          </svg>`;
+        }
         if (b.id === 'kent_lf') {
           return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
             <rect x="4" y="3" width="32" height="33" rx="4" fill="#F8F8F6" stroke="#181818" stroke-width="1"/>
@@ -2850,17 +2912,39 @@
             <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
           </svg>`;
         }
-        if (b.id === 'new_conecto') {
+        if (b.id === 'akia') {
           return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-          <rect x="5" y="4" width="30" height="32" rx="4" fill="${b.body}" stroke="#181818" stroke-width="1"/>
+            <rect x="4" y="3" width="32" height="33" rx="4" fill="#F6CC24" stroke="#181818" stroke-width="1"/>
+            <rect x="6" y="5" width="28" height="14" rx="2" fill="#171C22"/>
+            <text x="20" y="9.1" font-size="2.8" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            <rect x="15.5" y="21" width="9" height="4.5" rx="0.9" fill="#15181C"/>
+            <text x="20" y="24.2" font-size="2.8" font-weight="900" fill="#FFFFFF" text-anchor="middle">AKIA</text>
+            <circle cx="8" cy="26.2" r="1.4" fill="#FFF"/><circle cx="32" cy="26.2" r="1.4" fill="#FFF"/>
+            <rect x="13" y="31" width="14" height="3.2" rx="0.5" fill="#FFF" stroke="#181818" stroke-width="0.5"/>
+            <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
+          </svg>`;
+        }
+        if (b.id === 'cobra') {
+          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="32" height="33" rx="4" fill="#F6CC24" stroke="#181818" stroke-width="1"/>
+            <rect x="6" y="5" width="28" height="14" rx="2" fill="#171C22"/>
+            <text x="20" y="9.1" font-size="2.8" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            <ellipse cx="20" cy="24.2" rx="3.4" ry="2.2" fill="#B82A26"/>
+            <text x="20" y="25.1" font-size="2.6" font-weight="900" fill="#FFF" text-anchor="middle">G</text>
+            <polygon points="5,23.5 13,25.5 12,28 5.5,27.2" fill="#2A2F36"/>
+            <polygon points="35,23.5 27,25.5 28,28 34.5,27.2" fill="#2A2F36"/>
+            <rect x="13" y="31" width="14" height="3.2" rx="0.5" fill="#FFF" stroke="#181818" stroke-width="0.5"/>
+            <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
+          </svg>`;
+        }
+        return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect x="5" y="4" width="30" height="32" rx="4" fill="${b.body || '#F6CC24'}" stroke="#181818" stroke-width="1"/>
           <rect x="7" y="6" width="26" height="14" rx="2" fill="#252A30"/>
-          <rect x="11" y="7.5" width="18" height="3" rx="0.6" fill="#111"/>
           <text x="20" y="9.9" font-size="2.6" font-weight="900" fill="#F5C518" text-anchor="middle">36</text>
           <rect x="8" y="25" width="5" height="2.6" rx="0.6" fill="#E8ECEF"/>
           <rect x="27" y="25" width="5" height="2.6" rx="0.6" fill="#E8ECEF"/>
           <rect x="14" y="30.5" width="12" height="3" rx="0.5" fill="#222"/>
         </svg>`;
-      }
       }
       function buildFleetList() {
         fleetListEl.innerHTML = '';
@@ -3096,11 +3180,15 @@
         renderBusSideCard();
       });
       trafficBtn.addEventListener('click', () => {
-        const order = ['low', 'mid', 'high'];
-        const next = order[(order.indexOf(state.trafficLevel) + 1) % order.length];
-        state.trafficLevel = next;
-        trafficBtn.textContent = TRAFFIC_LEVELS[next].label;
-        showToast(`${TRAFFIC_LEVELS[next].label} (${TRAFFIC_LEVELS[next].onc} karşı · ${TRAFFIC_LEVELS[next].same} ön)`);
+        const steps = [0, 50, 100, 150, 200];
+        const cur = volSettings.trafficPct ?? 100;
+        const next = steps.find(s => s > cur) ?? 0;
+        volSettings.trafficPct = next;
+        if (trafficPctSlider) trafficPctSlider.value = next;
+        if (trafficPctLbl) trafficPctLbl.textContent = '%' + next;
+        trafficBtn.textContent = `Trafik: %${next}`;
+        saveSettings();
+        showToast(`Trafik yoğunluğu: %${next}`);
       });
       busCardBtn.addEventListener('click', (e) => {
         if (e.target === busSpecBtn || busSpecBtn.contains(e.target)) return;
@@ -3216,6 +3304,7 @@
         if (collisionToggleBtn) { collisionToggleBtn.textContent = volSettings.collisionEnabled ? 'Açık' : 'Kapalı'; collisionToggleBtn.classList.toggle('on', volSettings.collisionEnabled); }
         if (trafficPctSlider) trafficPctSlider.value = volSettings.trafficPct;
         if (trafficPctLbl) trafficPctLbl.textContent = '%' + volSettings.trafficPct;
+        if (trafficBtn) trafficBtn.textContent = 'Trafik: %' + volSettings.trafficPct;
       }
       syncSettingsUI();
 
@@ -3254,6 +3343,7 @@
       trafficPctSlider.addEventListener('input', () => {
         volSettings.trafficPct = Number(trafficPctSlider.value);
         if (trafficPctLbl) trafficPctLbl.textContent = '%' + volSettings.trafficPct;
+        if (trafficBtn) trafficBtn.textContent = 'Trafik: %' + volSettings.trafficPct;
         saveSettings();
       });
       wheelToggleBtn.addEventListener('click', () => {
@@ -3323,8 +3413,8 @@
         const todMul = (hr >= 7.5 && hr <= 9.5) || (hr >= 17.0 && hr <= 19.5) ? 1.3 : ((hr >= 23 || hr <= 5.5) ? 0.45 : 1.0);
         const pctMul = (volSettings.trafficPct ?? 80) / 100;
         const tCfg = {
-          onc: Math.min(oncoming.length, Math.round(30 * pctMul * todMul)),
-          same: Math.min(sameLane.length, Math.round(16 * pctMul * todMul))
+          onc: Math.min(oncoming.length, Math.round(30 * pctMul * Math.max(0.7, todMul))),
+          same: Math.min(sameLane.length, Math.round(18 * pctMul * Math.max(0.7, todMul)))
         };
         for (let i = 0; i < tCfg.onc; i++) {
           const v = oncoming[i];
@@ -3388,7 +3478,12 @@
           v.dist += v.speed * dt;
           if (v.speed < 0.8 && blocked) {
             v.stuckTime = (v.stuckTime || 0) + dt;
-            if (v.stuckTime > 3.2 && Math.abs(v.dist - state.dist) < 55 && state.worldTime >= nextTrafficHornAt) {
+            if (!muted && audioCtx && Math.abs(v.dist - state.dist) < 18 && v.speed > 3.5 && state.worldTime >= (state.nextPassSndAt || 0)) {
+            state.nextPassSndAt = state.worldTime + 1.3 + rand() * 1.6;
+            const heavy = (v.isBus || v.vType === 'minibus' || v.vType === 'kamyonet');
+            playNoiseBurst(0, heavy ? 0.42 : 0.28, heavy ? 260 : 480, 1.3, heavy ? 0.022 : 0.012);
+          }
+          if (v.stuckTime > 3.2 && Math.abs(v.dist - state.dist) < 55 && state.worldTime >= nextTrafficHornAt) {
               playTrafficHorn();
               nextTrafficHornAt = state.worldTime + 7.5 + rand() * 8.0;
               v.stuckTime = 0;
@@ -3477,7 +3572,7 @@
         // Smooth automatic overtake lane shift when passing slower/stopped cars ahead!
         let needPass = false;
         const pLen = currentBus().len;
-        for (let i = 0; i < TRAFFIC_LEVELS[state.trafficLevel].same; i++) {
+        if (!volSettings.wheelEnabled) for (let i = 0; i < Math.min(sameLane.length, Math.round(18 * ((volSettings.trafficPct ?? 100) / 100))); i++) {
           const v = sameLane[i];
           const isDiv = Math.abs(getOncomingOffset(v.dist)) > 6.5;
           if (v.lane === 1 && isDiv) continue;
@@ -3495,7 +3590,7 @@
             // True manual steering across BOTH forward lanes (left lane ~LANE_OFFSET-3.0, right curb ~LANE_OFFSET+0.95)
             const curved = Math.sign(wheelNorm) * Math.pow(Math.abs(wheelNorm), 1.25);
             const steerRate = curved * Math.sign(state.speedMs) * Math.min(4.6, Math.abs(state.speedMs) * 0.45);
-            const minLat = LANE_OFFSET - 5.25, maxLat = LANE_OFFSET + 1.05;
+            const minLat = LANE_OFFSET - 5.95, maxLat = LANE_OFFSET + 1.55;
             const nextLat = state.lateralOffset + steerRate * dt;
             if (nextLat < minLat || nextLat > maxLat) {
               state.lateralOffset = Math.max(minLat, Math.min(maxLat, nextLat));
@@ -3593,7 +3688,7 @@
         let curveA = lookPos.angle - state.busAngle;
         while (curveA > Math.PI) curveA -= Math.PI * 2;
         while (curveA < -Math.PI) curveA += Math.PI * 2;
-        const targetSteer = volSettings.wheelEnabled ? Math.max(-0.72, Math.min(0.72, wheelNorm * 0.65 + curveA * 1.1)) : Math.max(-0.68, Math.min(0.68, curveA * 2.55));
+        const targetSteer = volSettings.wheelEnabled ? Math.max(-0.76, Math.min(0.76, wheelNorm * 0.72)) : Math.max(-0.68, Math.min(0.68, curveA * 2.55));
         state.steerAngle += (targetSteer - state.steerAngle) * Math.min(1, dt * 6.5);
         if (state.engineOn) {
           const isAccel = !state.doorOpen && ((state.gas && state.speedMs >= -0.2) || (state.brake && state.speedMs < -0.2));
@@ -3843,6 +3938,19 @@
             ctx.beginPath(); ctx.moveTo(-v.len * 0.30, -v.wid * 0.34); ctx.lineTo(v.len * 0.14, -v.wid * 0.34); ctx.stroke();
             ctx.beginPath(); ctx.moveTo(-v.len * 0.30, v.wid * 0.34); ctx.lineTo(v.len * 0.14, v.wid * 0.34); ctx.stroke();
             ctx.fillStyle = '#1E2226'; ctx.fillRect(v.len * 0.22, -v.wid * 0.54, 0.22, 0.12); ctx.fillRect(v.len * 0.22, v.wid * 0.42, 0.22, 0.12);
+          } else if (v.vType === 'minibus') {
+            ctx.fillStyle = '#F8FAFC'; drawRR(-v.len / 2, -v.wid / 2, v.len, v.wid, 0.36); ctx.fill();
+            // Signature İstanbul minibus blue & yellow side stripe
+            ctx.fillStyle = '#0B63B6'; ctx.fillRect(-v.len * 0.46, -v.wid * 0.49, v.len * 0.84, 0.14);
+            ctx.fillStyle = '#0B63B6'; ctx.fillRect(-v.len * 0.46, v.wid * 0.49 - 0.14, v.len * 0.84, 0.14);
+            ctx.fillStyle = '#F5C518'; ctx.fillRect(-v.len * 0.46, -v.wid * 0.35, v.len * 0.84, 0.08);
+            ctx.fillStyle = '#1E2733'; drawRR(v.len * 0.24, -v.wid * 0.40, v.len * 0.19, v.wid * 0.80, 0.14); ctx.fill();
+            ctx.fillStyle = '#E6ECF2'; drawRR(-v.len * 0.18, -v.wid * 0.28, 1.35, v.wid * 0.56, 0.14); ctx.fill();
+          } else if (v.vType === 'panelvan') {
+            ctx.fillStyle = v.color === '#1C1E22' ? '#F2F4F7' : v.color; drawRR(-v.len / 2, -v.wid / 2, v.len, v.wid, 0.30); ctx.fill();
+            ctx.fillStyle = '#1E2733'; drawRR(v.len * 0.20, -v.wid * 0.41, v.len * 0.22, v.wid * 0.82, 0.14); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.20)'; ctx.lineWidth = 0.08;
+            ctx.beginPath(); ctx.moveTo(-v.len * 0.44, 0); ctx.lineTo(v.len * 0.10, 0); ctx.stroke();
           } else if (v.vType === 'kamyonet') {
             // Kamyonet: cab + open cargo bed with subtle wood/metal ribs
             ctx.fillStyle = '#1E242B'; drawRR(v.len * 0.10, -v.wid * 0.40, v.len * 0.26, v.wid * 0.80, 0.18); ctx.fill();
@@ -3871,13 +3979,13 @@
         }
         const _hrR = state.timeOfDay / 60;
         const _tmR = (_hrR >= 7.5 && _hrR <= 9.5) || (_hrR >= 17.0 && _hrR <= 19.5) ? 1.3 : ((_hrR >= 23 || _hrR <= 5.5) ? 0.45 : 1.0);
-        const activeOnc = Math.min(oncoming.length, Math.round(30 * ((volSettings.trafficPct ?? 80) / 100) * _tmR));
+        const activeOnc = Math.min(oncoming.length, Math.round(30 * ((volSettings.trafficPct ?? 100) / 100) * Math.max(0.7, _tmR)));
         for (let i = 0; i < activeOnc; i++) {
           const v = oncoming[i];
           const vp = getLanePos(v.dist, getOncomingOffset(v.dist));
           drawTrafficVehicle(v, vp, vp.angle + Math.PI, v.braking);
         }
-        const activeSame = Math.min(sameLane.length, Math.round(16 * ((volSettings.trafficPct ?? 80) / 100) * _tmR));
+        const activeSame = Math.min(sameLane.length, Math.round(18 * ((volSettings.trafficPct ?? 100) / 100) * Math.max(0.7, _tmR)));
         for (let i = 0; i < activeSame; i++) {
           const v = sameLane[i];
           const isDivided = Math.abs(getOncomingOffset(v.dist)) > 6.5;
