@@ -571,7 +571,7 @@
       const realAudio = {
         kontak: null, rolanti: null, kapiAc: null, kapiKapa: null, frenHava: null,
         kartTam: null, kartAylik: null, kartIndirimli: null, kartAktarma: null, kartYetersiz: null,
-        korna: null, sinyal: null, durakZil: null
+        korna: null, sinyal: null, durakZil: null, anons36: null
       };
       let idleFade = 0, idleRate = 1.0, kontakStartedAt = 0, lastAirBrakeAt = 0, wasMovingForAirBrake = false;
       let rolantiBuffer = null, rolantiSrc = null, rolantiGain = null, rolantiLoading = false;
@@ -589,7 +589,8 @@
           ['korna', 'audio/korna.mp3'],
           ['sinyal', 'audio/sinyal.mp3'],
           ['durakZil', 'audio/durak_zil.mp3'],
-          ['kartYetersiz', 'audio/kart_yetersiz.mp3']
+          ['kartYetersiz', 'audio/kart_yetersiz.mp3'],
+          ['anons36', 'audio/anons_36.mp3']
         ];
         files.forEach(([key, url]) => {
           const a = new Audio();
@@ -598,8 +599,9 @@
           if (key === 'kontak') a.volume = 0.82;
           if (key === 'kapiAc' || key === 'kapiKapa') a.volume = 0.78;
           if (key === 'frenHava') a.volume = 0.62;
-          if (key === 'korna') a.volume = 0.90;
-          if (key === 'sinyal') { a.loop = true; a.volume = 0.95; }
+          if (key === 'korna') { a.volume = 0.90; a.loop = true; }
+          if (key === 'sinyal') { a.loop = true; a.volume = 0.24; }
+          if (key === 'anons36') a.volume = 0.85;
           if (key === 'kartYetersiz') a.volume = 0.78;
           if (key === 'durakZil') a.volume = 0.72;
           a.addEventListener('canplaythrough', () => { realAudio[key] = a; }, { once: true });
@@ -656,27 +658,47 @@
         osc.start(now); osc.stop(now + 0.24);
         return label;
       }
-      function playBusHorn() {
-        if (muted) return;
-        if (realAudio.korna) { realAudio.korna.currentTime = 0; realAudio.korna.play().catch(() => {}); return; }
+      let hornActive = false, hornOscs = [], hornMaster = null;
+      function startBusHorn() {
+        if (muted || hornActive) return;
+        hornActive = true;
+        if (realAudio.korna) {
+          realAudio.korna.currentTime = 0.04;
+          realAudio.korna.play().catch(() => {});
+          return;
+        }
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
         const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1150;
-        const master = audioCtx.createGain();
-        master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.11, now + 0.03);
-        master.gain.setValueAtTime(0.10, now + 0.34);
-        master.gain.exponentialRampToValueAtTime(0.0001, now + 0.50);
-        lp.connect(master); master.connect(audioCtx.destination);
-        // Classic dual-tone city bus horn (Mercedes-style deep chord)
-        [185, 233, 370].forEach((freq, idx) => {
+        hornMaster = audioCtx.createGain();
+        hornMaster.gain.setValueAtTime(0.0001, now);
+        hornMaster.gain.linearRampToValueAtTime(0.11, now + 0.025);
+        lp.connect(hornMaster); hornMaster.connect(audioCtx.destination);
+        hornOscs = [185, 233, 370].map((freq, idx) => {
           const o = audioCtx.createOscillator();
           o.type = idx === 2 ? 'triangle' : 'sawtooth';
           o.frequency.value = freq;
           const sg = audioCtx.createGain(); sg.gain.value = idx === 2 ? 0.25 : 0.45;
-          o.connect(sg); sg.connect(lp);
-          o.start(now); o.stop(now + 0.52);
+          o.connect(sg); sg.connect(lp); o.start(now); return o;
         });
+      }
+      function stopBusHorn() {
+        if (!hornActive) return;
+        hornActive = false;
+        if (realAudio.korna) { realAudio.korna.pause(); realAudio.korna.currentTime = 0; }
+        if (hornMaster && audioCtx) {
+          const now = audioCtx.currentTime;
+          hornMaster.gain.cancelScheduledValues(now);
+          hornMaster.gain.setValueAtTime(Math.max(0.0001, hornMaster.gain.value), now);
+          hornMaster.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+          const toStop = hornOscs; hornOscs = [];
+          setTimeout(() => toStop.forEach(o => { try { o.stop(); } catch(e){} }), 60);
+        }
+      }
+      function playAnons36() {
+        if (muted || !realAudio.anons36) return;
+        realAudio.anons36.currentTime = 0;
+        realAudio.anons36.play().catch(() => {});
       }
       function ensureGaplessRolanti() {
         if (!audioCtx || rolantiBuffer || rolantiLoading) return;
@@ -849,7 +871,7 @@
         started: false, finished: false, engineOn: false, rain: false,
         busId: 'new_conecto', mode: 'realistic', trafficLevel: 'mid',
         busAngle: getLanePos(stops[0].dist, LANE_OFFSET).angle, steerAngle: 0,
-        hazardOn: false, leftBlinkTimer: 0, lateralOffset: LANE_OFFSET, passingCar: false, drawerOpen: false, liveMode: false,
+        hazardOn: false, leftBlinkTimer: 0, lateralOffset: LANE_OFFSET, passingCar: false, drawerOpen: false, liveMode: false, anonsStartPlayed: false, anonsDepartPlayed: false,
         dist: stops[0].dist, speedMs: 0, prevDist: stops[0].dist,
         doorOpen: false, doorAnim: 0, pax: 0, totalPaxCarried: 0,
         currentStopIdx: 0, servedCount: 0, elapsed: 0, worldTime: 0,
@@ -1032,7 +1054,7 @@
               const wx = s.x + Math.cos(s.angle) * slx - Math.sin(s.angle) * sly;
               const wy = s.y + Math.sin(s.angle) * slx + Math.cos(s.angle) * sly;
               activePax.push({
-                kind: 'in', stop: s, delay: 0.14 + k * 0.42, started: false, t: 0, dur: 0.72, beeped: false,
+                kind: 'in', stop: s, delay: 0.18 + k * 0.56, started: false, t: 0, dur: 0.88, beeped: false,
                 sx: wx, sy: wy, tx: fDoorX, ty: fDoorY
               });
             }
@@ -1073,7 +1095,9 @@
         startOverlay.classList.add('hidden'); finishOverlay.classList.add('hidden');
         applyModeUI(); applyEngineUI(); renderBusSideCard(); initAudio();
         showStopSign(stops[0].name, 3000);
+        state.anonsStartPlayed = false; state.anonsDepartPlayed = false;
         showToast('Önce üstteki Kontak butonuyla (C) motoru çalıştır!');
+        setTimeout(() => { if (!state.anonsStartPlayed) { state.anonsStartPlayed = true; playAnons36(); } }, 650);
         updateHud();
       }
 
@@ -1148,7 +1172,8 @@
       }
       routeCardBtn.addEventListener('click', () => { state.drawerOpen = !state.drawerOpen; routeDrawer.classList.toggle('open', state.drawerOpen); if (state.drawerOpen) renderRouteDrawer(); });
       routeCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); state.drawerOpen = false; routeDrawer.classList.remove('open'); });
-      btnHorn.addEventListener('click', () => { initAudio(); playBusHorn(); });
+      btnHorn.addEventListener('pointerdown', (e) => { e.preventDefault(); initAudio(); btnHorn.classList.add('pressed'); startBusHorn(); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btnHorn.addEventListener(ev, () => { btnHorn.classList.remove('pressed'); stopBusHorn(); }));
       btnHazard.addEventListener('click', () => {
         state.hazardOn = !state.hazardOn;
         btnHazard.classList.toggle('hazard-on', state.hazardOn);
@@ -1163,12 +1188,13 @@
           state.gas = true; btnGas.classList.add('pressed');
         } else if (e.code === 'ArrowDown' || e.code === 'KeyS') { initAudio(); state.brake = true; btnBrake.classList.add('pressed'); }
         else if (e.code === 'Space' || e.code === 'KeyE') { e.preventDefault(); toggleDoor(); }
-        else if (e.code === 'KeyH') { initAudio(); playBusHorn(); }
+        else if (e.code === 'KeyH') { if (!e.repeat) { initAudio(); btnHorn.classList.add('pressed'); startBusHorn(); } }
         else if (e.code === 'KeyF') { btnHazard.click(); }
       });
       window.addEventListener('keyup', (e) => {
         if (e.code === 'ArrowUp' || e.code === 'KeyW') { state.gas = false; btnGas.classList.remove('pressed'); }
         else if (e.code === 'ArrowDown' || e.code === 'KeyS') { state.brake = false; btnBrake.classList.remove('pressed'); }
+        else if (e.code === 'KeyH') { btnHorn.classList.remove('pressed'); stopBusHorn(); }
       });
       window.addEventListener('wheel', (e) => { state.userZoom = Math.max(1.2, Math.min(8.5, state.userZoom * (e.deltaY > 0 ? 0.9 : 1.1))); }, { passive: true });
       zoomInBtn.addEventListener('click', () => { state.userZoom = Math.min(8.5, state.userZoom * 1.25); });
@@ -1299,10 +1325,12 @@
           if (nextTapDelay <= 0) {
             cardTapQueue.shift();
             playKartBip();
-            nextTapDelay = 0.85 + rand() * 0.90;
+            // Clear realistic gap between consecutive passengers tapping their card (1.65s - 2.60s)
+            nextTapDelay = 1.65 + rand() * 0.95;
           }
         } else {
-          nextTapDelay = Math.min(nextTapDelay, 0.25);
+          // Ensure the very first tap after stepping on also has a natural brief pause
+          nextTapDelay = Math.max(nextTapDelay, 0.55);
         }
         if (state.liveMode && (performance.now() - lastLiveSyncAt > 60000)) {
           lastLiveSyncAt = performance.now();
@@ -1378,6 +1406,10 @@
           lastWarnBeep = state.elapsed; playSpeedBeep();
         }
 
+        if (!state.anonsDepartPlayed && state.dist > stops[0].dist + 85) {
+          state.anonsDepartPlayed = true;
+          playAnons36();
+        }
         const nextStop = stops[state.currentStopIdx];
         if (nextStop && !nextStop.served) {
           if (state.chimePlayedIdx !== nextStop.index && state.dist >= nextStop.dist - 65 && state.dist < nextStop.dist + 10) { state.chimePlayedIdx = nextStop.index; playChime(); }
@@ -1594,10 +1626,16 @@
         }
 
         for (const tl of trafficLights) {
-          if (Math.hypot(tl.x - state.camX, tl.y - state.camY) > cullRadius + 25) continue;
+          if (Math.hypot(tl.x - state.camX, tl.y - state.camY) > cullRadius + 30) continue;
+          const oppOffTL = getOncomingOffset(tl.dist);
           ctx.save(); ctx.translate(tl.x, tl.y); ctx.rotate(tl.angle);
+          // Our forward lane(s) stop line
           ctx.strokeStyle = 'rgba(255, 248, 235, 0.72)'; ctx.lineWidth = 0.5;
-          ctx.beginPath(); ctx.moveTo(0, 0.2); ctx.lineTo(0, 5.1); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, Math.abs(oppOffTL) > 6.5 ? -4.8 : 0.2); ctx.lineTo(0, 5.2); ctx.stroke();
+          // Separate oncoming carriageway stop line
+          if (Math.abs(oppOffTL) > 6.5) {
+            ctx.beginPath(); ctx.moveTo(0, oppOffTL - 2.6); ctx.lineTo(0, oppOffTL + 2.6); ctx.stroke();
+          }
           ctx.restore();
         }
 
@@ -1762,30 +1800,43 @@
         }
         ctx.restore();
 
-        // Overhead traffic lights drawn ABOVE the bus so you drive underneath them!
-        for (const tl of trafficLights) {
-          if (Math.hypot(tl.x - state.camX, tl.y - state.camY) > cullRadius + 25) continue;
-          const lst = getLightState(tl, state.worldTime);
-          ctx.save(); ctx.translate(tl.x, tl.y); ctx.rotate(tl.angle);
-          ctx.strokeStyle = '#3C3A38'; ctx.lineWidth = 0.42;
-          ctx.beginPath(); ctx.moveTo(0, 6.8); ctx.lineTo(0, 2.2); ctx.stroke();
-          ctx.fillStyle = '#2B2927';
-          ctx.beginPath(); ctx.arc(0, 6.8, 0.65, 0, Math.PI * 2); ctx.fill();
+        // Overhead traffic lights: wide mast arm over OUR lanes + separate light for opposite carriageway!
+        function drawSignalHead(cx, cy, lst) {
           ctx.fillStyle = '#1A1817'; ctx.strokeStyle = '#4A4642'; ctx.lineWidth = 0.18;
-          drawRR(-0.95, 1.35, 1.9, 4.1, 0.45); ctx.fill(); ctx.stroke();
-          const lenses = [
-            { y: 2.22, on: lst === 'red',    col: '#FF453A', glow: 'rgba(255,69,58,0.65)' },
-            { y: 3.40, on: lst === 'yellow', col: '#FFD60A', glow: 'rgba(255,214,10,0.65)' },
-            { y: 4.58, on: lst === 'green',  col: '#32D74B', glow: 'rgba(50,215,75,0.65)' }
+          drawRR(cx - 0.9, cy - 1.95, 1.8, 3.9, 0.45); ctx.fill(); ctx.stroke();
+          const ls = [
+            { y: cy - 1.15, on: lst === 'red',    col: '#FF453A', glow: 'rgba(255,69,58,0.65)' },
+            { y: cy,        on: lst === 'yellow', col: '#FFD60A', glow: 'rgba(255,214,10,0.65)' },
+            { y: cy + 1.15, on: lst === 'green',  col: '#32D74B', glow: 'rgba(50,215,75,0.65)' }
           ];
-          for (const ln of lenses) {
+          for (const ln of ls) {
             if (ln.on) {
-              const g = ctx.createRadialGradient(0, ln.y, 0.15, 0, ln.y, pal.nightAlpha > 0.2 ? 4.8 : 2.8);
+              const g = ctx.createRadialGradient(cx, ln.y, 0.15, cx, ln.y, pal.nightAlpha > 0.2 ? 4.8 : 2.8);
               g.addColorStop(0, ln.glow); g.addColorStop(1, 'rgba(0,0,0,0)');
-              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, ln.y, pal.nightAlpha > 0.2 ? 4.8 : 2.8, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, ln.y, pal.nightAlpha > 0.2 ? 4.8 : 2.8, 0, Math.PI * 2); ctx.fill();
             }
             ctx.fillStyle = ln.on ? ln.col : 'rgba(255,255,255,0.08)';
-            ctx.beginPath(); ctx.arc(0, ln.y, 0.46, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx, ln.y, 0.44, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        for (const tl of trafficLights) {
+          if (Math.hypot(tl.x - state.camX, tl.y - state.camY) > cullRadius + 30) continue;
+          const lst = getLightState(tl, state.worldTime);
+          const oppOffTL = getOncomingOffset(tl.dist);
+          const isDiv = Math.abs(oppOffTL) > 6.5;
+          ctx.save(); ctx.translate(tl.x, tl.y); ctx.rotate(tl.angle);
+          // Our wide overhead mast arm spanning both forward lanes when divided
+          const armEnd = isDiv ? -3.4 : 1.6;
+          ctx.strokeStyle = '#3C3A38'; ctx.lineWidth = 0.44;
+          ctx.beginPath(); ctx.moveTo(0, 7.2); ctx.lineTo(0, armEnd); ctx.stroke();
+          ctx.fillStyle = '#2B2927'; ctx.beginPath(); ctx.arc(0, 7.2, 0.65, 0, Math.PI * 2); ctx.fill();
+          drawSignalHead(0, 2.55, lst);
+          // Opposite carriageway independent traffic light!
+          if (isDiv) {
+            ctx.strokeStyle = '#3C3A38'; ctx.lineWidth = 0.42;
+            ctx.beginPath(); ctx.moveTo(0, oppOffTL - 4.0); ctx.lineTo(0, oppOffTL + 1.4); ctx.stroke();
+            ctx.fillStyle = '#2B2927'; ctx.beginPath(); ctx.arc(0, oppOffTL - 4.0, 0.62, 0, Math.PI * 2); ctx.fill();
+            drawSignalHead(0, oppOffTL, lst);
           }
           ctx.restore();
         }
