@@ -566,7 +566,8 @@
       // ---------- Audio Engine (with automatic audio/*.mp3 real-sound override!) ----------
       const realAudio = {
         kontak: null, rolanti: null, kapiAc: null, kapiKapa: null, frenHava: null,
-        kartTam: null, kartAylik: null, kartIndirimli: null, kartAktarma: null
+        kartTam: null, kartAylik: null, kartIndirimli: null, kartAktarma: null,
+        korna: null, sinyal: null, durakZil: null
       };
       let idleFade = 0, idleRate = 1.0, kontakStartedAt = 0, lastAirBrakeAt = 0, wasMovingForAirBrake = false;
       let rolantiBuffer = null, rolantiSrc = null, rolantiGain = null, rolantiLoading = false;
@@ -580,7 +581,10 @@
           ['kartTam', 'audio/kart_tam.mp3'],
           ['kartAylik', 'audio/kart_aylik.mp3'],
           ['kartIndirimli', 'audio/kart_indirimli.mp3'],
-          ['kartAktarma', 'audio/kart_aktarma.mp3']
+          ['kartAktarma', 'audio/kart_aktarma.mp3'],
+          ['korna', 'audio/korna.mp3'],
+          ['sinyal', 'audio/sinyal.mp3'],
+          ['durakZil', 'audio/durak_zil.mp3']
         ];
         files.forEach(([key, url]) => {
           const a = new Audio();
@@ -589,6 +593,9 @@
           if (key === 'kontak') a.volume = 0.82;
           if (key === 'kapiAc' || key === 'kapiKapa') a.volume = 0.78;
           if (key === 'frenHava') a.volume = 0.62;
+          if (key === 'korna') a.volume = 0.90;
+          if (key === 'sinyal') { a.loop = true; a.volume = 0.55; }
+          if (key === 'durakZil') a.volume = 0.72;
           a.addEventListener('canplaythrough', () => { realAudio[key] = a; }, { once: true });
           a.addEventListener('error', () => { realAudio[key] = null; }, { once: true });
           a.src = url;
@@ -636,7 +643,9 @@
         return label;
       }
       function playBusHorn() {
-        if (muted || !audioCtx) return;
+        if (muted) return;
+        if (realAudio.korna) { realAudio.korna.currentTime = 0; realAudio.korna.play().catch(() => {}); return; }
+        if (!audioCtx) return;
         const now = audioCtx.currentTime;
         const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1150;
         const master = audioCtx.createGain();
@@ -779,7 +788,9 @@
         playNoiseBurst(0.32, 0.55, 1650, 1.0, 0.07); playThud(0.84, 105, 38, 0.15, 0.11);
       }
       function playChime() {
-        if (muted || !audioCtx) return;
+        if (muted) return;
+        if (realAudio.durakZil) { realAudio.durakZil.currentTime = 0; realAudio.durakZil.play().catch(() => {}); return; }
+        if (!audioCtx) return;
         const now = audioCtx.currentTime;
         [587.33, 440.0].forEach((freq, i) => {
           const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
@@ -1000,7 +1011,7 @@
               const wx = s.x + Math.cos(s.angle) * slx - Math.sin(s.angle) * sly;
               const wy = s.y + Math.sin(s.angle) * slx + Math.cos(s.angle) * sly;
               activePax.push({
-                kind: 'in', stop: s, delay: 0.25 + k * 0.78, started: false, t: 0, dur: 1.15, beeped: false,
+                kind: 'in', stop: s, delay: 0.35 + k * (1.25 + rand() * 0.55), started: false, t: 0, dur: 1.35, beeped: false,
                 sx: wx, sy: wy, tx: fDoorX, ty: fDoorY
               });
             }
@@ -1042,6 +1053,16 @@
         applyModeUI(); applyEngineUI(); renderBusSideCard(); initAudio();
         showStopSign(stops[0].name, 3000);
         showToast('Önce üstteki Kontak butonuyla (C) motoru çalıştır!');
+        if (realAudio.sinyal) {
+          const nStS = stops[state.currentStopIdx];
+          const nearRS = Boolean(nStS && !nStS.served && (nStS.dist - state.dist) > -STOP_BAY_HALF && (nStS.dist - state.dist) < 48);
+          const anyBlink = state.hazardOn || nearRS || state.doorOpen || state.leftBlinkTimer > 0 || state.passingCar;
+          if (anyBlink && !muted && state.engineOn) {
+            if (realAudio.sinyal.paused) realAudio.sinyal.play().catch(() => {});
+          } else {
+            if (!realAudio.sinyal.paused) { realAudio.sinyal.pause(); realAudio.sinyal.currentTime = 0; }
+          }
+        }
         updateHud();
       }
 
@@ -1165,7 +1186,13 @@
       function update(dt) {
         state.worldTime += dt;
 
-        const tCfg = TRAFFIC_LEVELS[state.trafficLevel];
+        const baseTCfg = TRAFFIC_LEVELS[state.trafficLevel];
+        const hr = state.timeOfDay / 60;
+        const todMul = (hr >= 7.5 && hr <= 9.5) || (hr >= 17.0 && hr <= 19.5) ? 1.3 : ((hr >= 23 || hr <= 5.5) ? 0.45 : 1.0);
+        const tCfg = {
+          onc: Math.min(oncoming.length, Math.max(3, Math.round(baseTCfg.onc * todMul))),
+          same: Math.min(sameLane.length, Math.max(2, Math.round(baseTCfg.same * todMul)))
+        };
         for (let i = 0; i < tCfg.onc; i++) {
           const v = oncoming[i];
           let blocked = false;
@@ -1274,8 +1301,11 @@
           if (gap > -span * 0.65 && gap < span && state.speedMs > 1.2) { needPass = true; break; }
         }
         state.passingCar = needPass;
-        const targetLat = needPass ? (LANE_OFFSET - 2.65) : LANE_OFFSET;
-        state.lateralOffset += (targetLat - state.lateralOffset) * Math.min(1, dt * 3.8);
+        const targetLat = needPass ? (LANE_OFFSET - 2.75) : LANE_OFFSET;
+        const prevLat = state.lateralOffset;
+        const latStepRate = needPass ? 2.1 : 1.7;
+        state.lateralOffset += (targetLat - state.lateralOffset) * Math.min(1, dt * latStepRate);
+        const latVel = (state.lateralOffset - prevLat) / Math.max(0.001, dt);
         if (state.leftBlinkTimer > 0) state.leftBlinkTimer = Math.max(0, state.leftBlinkTimer - dt);
         if ((state.dist <= 0.1 && state.speedMs < 0) || (state.dist >= totalLength - 8.2 && state.speedMs > 0)) state.speedMs = 0;
 
@@ -1299,10 +1329,12 @@
 
         const busPos = getLanePos(state.dist, state.lateralOffset);
         const lookPos = getLanePos(Math.min(totalLength - 1, state.dist + (state.speedMs >= -0.2 ? 9.5 : -6.5)), LANE_OFFSET);
-        let diffA = busPos.angle - state.busAngle;
+        // Add natural steering yaw while gliding laterally so the nose leads the lane change!
+        const latYaw = Math.max(-0.28, Math.min(0.28, Math.atan2(latVel, Math.max(4.5, Math.abs(state.speedMs)))));
+        let diffA = (busPos.angle + latYaw) - state.busAngle;
         while (diffA > Math.PI) diffA -= Math.PI * 2;
         while (diffA < -Math.PI) diffA += Math.PI * 2;
-        const turnRate = Math.min(1, dt * (2.6 + Math.min(5.5, Math.abs(state.speedMs) * 0.35)));
+        const turnRate = Math.min(1, dt * (2.8 + Math.min(5.2, Math.abs(state.speedMs) * 0.32)));
         state.busAngle += diffA * turnRate;
         let curveA = lookPos.angle - state.busAngle;
         while (curveA > Math.PI) curveA -= Math.PI * 2;
@@ -1470,8 +1502,7 @@
             grad.addColorStop(0, `rgba(255, 210, 110, ${0.46 * pal.nightAlpha})`); grad.addColorStop(1, 'rgba(255, 210, 110, 0)');
             ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 5.5, 11, 0, Math.PI * 2); ctx.fill();
           }
-          ctx.fillStyle = '#D63327'; ctx.strokeStyle = '#1E1A17'; ctx.lineWidth = 0.25;
-          ctx.beginPath(); ctx.arc(0, 5.9, 1.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Clean stop bay (red pole dot removed per request)
           if (s.waiting > 0) {
             ctx.fillStyle = '#FFF8EB'; const cols = Math.min(s.waiting, 4);
             for (let k = 0; k < s.waiting; k++) { ctx.beginPath(); ctx.arc(-2.6 + (k % cols) * 1.6, 8.2 + Math.floor(k / cols) * 1.5, 0.48, 0, Math.PI * 2); ctx.fill(); }
@@ -1498,16 +1529,27 @@
           // Subtle stop line across right lane
           ctx.strokeStyle = 'rgba(255, 248, 235, 0.7)'; ctx.lineWidth = 0.5;
           ctx.beginPath(); ctx.moveTo(0, 0.2); ctx.lineTo(0, 5.1); ctx.stroke();
-          // Pole housing on right curb
-          const col = lst === 'green' ? '#33D17A' : (lst === 'yellow' ? '#F5C518' : '#FF4D38');
-          if (pal.nightAlpha > 0.1 || lst === 'red') {
-            const g = ctx.createRadialGradient(0, 6.4, 0.3, 0, 6.4, 5.5);
-            g.addColorStop(0, lst === 'green' ? 'rgba(51,209,122,0.5)' : (lst === 'yellow' ? 'rgba(245,197,24,0.5)' : 'rgba(255,77,56,0.55)'));
-            g.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 6.4, 5.5, 0, Math.PI * 2); ctx.fill();
+          // Modern minimalist mast-arm traffic signal with 3 distinct lenses
+          ctx.strokeStyle = '#3C3A38'; ctx.lineWidth = 0.42;
+          ctx.beginPath(); ctx.moveTo(0, 6.8); ctx.lineTo(0, 2.2); ctx.stroke();
+          ctx.fillStyle = '#2B2927';
+          ctx.beginPath(); ctx.arc(0, 6.8, 0.65, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1A1817'; ctx.strokeStyle = '#4A4642'; ctx.lineWidth = 0.18;
+          drawRR(-0.95, 1.35, 1.9, 4.1, 0.45); ctx.fill(); ctx.stroke();
+          const lenses = [
+            { y: 2.22, on: lst === 'red',    col: '#FF453A', glow: 'rgba(255,69,58,0.65)' },
+            { y: 3.40, on: lst === 'yellow', col: '#FFD60A', glow: 'rgba(255,214,10,0.65)' },
+            { y: 4.58, on: lst === 'green',  col: '#32D74B', glow: 'rgba(50,215,75,0.65)' }
+          ];
+          for (const ln of lenses) {
+            if (ln.on) {
+              const g = ctx.createRadialGradient(0, ln.y, 0.15, 0, ln.y, pal.nightAlpha > 0.2 ? 4.8 : 2.8);
+              g.addColorStop(0, ln.glow); g.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, ln.y, pal.nightAlpha > 0.2 ? 4.8 : 2.8, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = ln.on ? ln.col : 'rgba(255,255,255,0.08)';
+            ctx.beginPath(); ctx.arc(0, ln.y, 0.46, 0, Math.PI * 2); ctx.fill();
           }
-          ctx.fillStyle = '#1E1A17'; drawRR(-1.3, 5.2, 2.6, 2.4, 0.5); ctx.fill();
-          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 6.4, 0.85, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
 
@@ -1537,13 +1579,15 @@
           }
           ctx.restore();
         }
-        const activeOnc = TRAFFIC_LEVELS[state.trafficLevel].onc;
+        const _hrR = state.timeOfDay / 60;
+        const _tmR = (_hrR >= 7.5 && _hrR <= 9.5) || (_hrR >= 17.0 && _hrR <= 19.5) ? 1.3 : ((_hrR >= 23 || _hrR <= 5.5) ? 0.45 : 1.0);
+        const activeOnc = Math.min(oncoming.length, Math.max(3, Math.round(TRAFFIC_LEVELS[state.trafficLevel].onc * _tmR)));
         for (let i = 0; i < activeOnc; i++) {
           const v = oncoming[i];
           const vp = getLanePos(v.dist, -LANE_OFFSET);
           drawTrafficVehicle(v, vp, vp.angle + Math.PI, v.braking);
         }
-        const activeSame = TRAFFIC_LEVELS[state.trafficLevel].same;
+        const activeSame = Math.min(sameLane.length, Math.max(2, Math.round(TRAFFIC_LEVELS[state.trafficLevel].same * _tmR)));
         for (let i = 0; i < activeSame; i++) {
           const v = sameLane[i];
           const vp = getLanePos(v.dist, LANE_OFFSET);
@@ -1583,12 +1627,22 @@
         // Player bus on right lane
         const bp = getLanePos(state.dist, state.lateralOffset);
         ctx.save(); ctx.translate(bp.x, bp.y); ctx.rotate(state.busAngle);
-        if (pal.nightAlpha > 0.12 && state.engineOn) {
+        if ((pal.nightAlpha > 0.12 || state.rain) && state.engineOn) {
+          const beamA = state.rain ? Math.max(pal.nightAlpha, 0.42) : pal.nightAlpha;
           const beam = ctx.createLinearGradient(bus.len * 0.45, 0, 38, 0);
-          beam.addColorStop(0, `rgba(255, 232, 163, ${0.48 * pal.nightAlpha})`); beam.addColorStop(1, 'rgba(255, 232, 163, 0)');
+          beam.addColorStop(0, `rgba(255, 232, 163, ${(0.48 * beamA).toFixed(3)})`); beam.addColorStop(1, 'rgba(255, 232, 163, 0)');
           ctx.fillStyle = beam; ctx.beginPath();
           ctx.moveTo(bus.len * 0.45, -1.0); ctx.lineTo(38, -8.5); ctx.lineTo(38, 8.5); ctx.lineTo(bus.len * 0.45, 1.0);
           ctx.closePath(); ctx.fill();
+          if (state.rain) {
+            // Subtle wet-asphalt twin headlight reflection streaks
+            [-0.82, 0.82].forEach(ry => {
+              const rg = ctx.createLinearGradient(bus.len * 0.48, ry, bus.len * 0.48 + 16, ry);
+              rg.addColorStop(0, 'rgba(255, 240, 195, 0.32)'); rg.addColorStop(1, 'rgba(255, 240, 195, 0)');
+              ctx.fillStyle = rg;
+              ctx.fillRect(bus.len * 0.48, ry - 0.32, 16, 0.64);
+            });
+          }
         }
         ctx.fillStyle = 'rgba(0, 0, 0, 0.3)'; drawRR(-bus.len / 2 + 0.3, -bus.wid / 2 + 0.4, bus.len, bus.wid, 0.7); ctx.fill();
         const wx = bus.len * 0.27;
@@ -1601,6 +1655,13 @@
         ctx.fillStyle = bus.roof; drawRR(-bus.len * 0.4, -bus.wid * 0.38, bus.len * 0.76, bus.wid * 0.76, 0.4); ctx.fill();
         ctx.fillStyle = bus.stripe; ctx.fillRect(-bus.len * 0.36, -bus.wid * 0.47, bus.len * 0.72, 0.22); ctx.fillRect(-bus.len * 0.36, bus.wid * 0.47 - 0.22, bus.len * 0.72, 0.22);
         ctx.fillStyle = '#2B2623'; drawRR(bus.len * 0.38, -bus.wid * 0.4, 1.0, bus.wid * 0.8, 0.2); ctx.fill();
+        // Side-view mirrors on front corners
+        [-1, 1].forEach(side => {
+          const my = side * (bus.wid * 0.50);
+          ctx.strokeStyle = '#1E1A17'; ctx.lineWidth = 0.2;
+          ctx.beginPath(); ctx.moveTo(bus.len * 0.40, my); ctx.lineTo(bus.len * 0.44, my + side * 0.58); ctx.stroke();
+          ctx.fillStyle = '#2B2623'; drawRR(bus.len * 0.41, my + side * 0.50 - 0.16, 0.56, 0.32, 0.08); ctx.fill();
+        });
         // Animated windshield wiper during rain
         if (state.rain && state.engineOn) {
           const sw = Math.sin(state.worldTime * 2.8) * 0.6;
@@ -1613,16 +1674,17 @@
         const nearRightSig = Boolean(nSt && !nSt.served && (nSt.dist - state.dist) > -STOP_BAY_HALF && (nSt.dist - state.dist) < 48);
         const rightBlink = state.hazardOn || nearRightSig || state.doorOpen;
         const leftBlink = state.hazardOn || state.leftBlinkTimer > 0 || state.passingCar;
+        function drawSignalLamp(sx, sy) {
+          const g = ctx.createRadialGradient(sx, sy, 0.08, sx, sy, pal.nightAlpha > 0.2 ? 3.8 : 2.2);
+          g.addColorStop(0, 'rgba(255, 195, 50, 0.92)');
+          g.addColorStop(0.35, 'rgba(255, 145, 15, 0.52)');
+          g.addColorStop(1, 'rgba(255, 130, 0, 0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, pal.nightAlpha > 0.2 ? 3.8 : 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFF0B8'; ctx.beginPath(); ctx.arc(sx, sy, 0.24, 0, Math.PI * 2); ctx.fill();
+        }
         if (blinkOn && (rightBlink || leftBlink)) {
-          ctx.fillStyle = '#FF9D1C';
-          if (rightBlink) {
-            ctx.beginPath(); ctx.arc(bus.len * 0.48, bus.wid * 0.42, 0.44, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(-bus.len * 0.48, bus.wid * 0.42, 0.44, 0, Math.PI * 2); ctx.fill();
-          }
-          if (leftBlink) {
-            ctx.beginPath(); ctx.arc(bus.len * 0.48, -bus.wid * 0.42, 0.44, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(-bus.len * 0.48, -bus.wid * 0.42, 0.44, 0, Math.PI * 2); ctx.fill();
-          }
+          if (rightBlink) { drawSignalLamp(bus.len * 0.49, bus.wid * 0.44); drawSignalLamp(-bus.len * 0.49, bus.wid * 0.44); }
+          if (leftBlink) { drawSignalLamp(bus.len * 0.49, -bus.wid * 0.44); drawSignalLamp(-bus.len * 0.49, -bus.wid * 0.44); }
         }
         if ((state.brake && state.speedMs > 0) || Math.abs(state.speedMs) < 0.25) {
           ctx.fillStyle = '#FF4D38';
