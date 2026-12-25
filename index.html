@@ -304,21 +304,63 @@
     }
     .start-btn:hover { filter: brightness(1.06); }
 
+    .unit-picker { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 7px; }
+    .unit-pill {
+      font-size: 9.5px; font-weight: 800; padding: 3px 7px; border-radius: 7px;
+      border: 1px solid rgba(255, 246, 230, 0.22); background: rgba(255, 246, 230, 0.08);
+      color: #FFF8EB; cursor: pointer; font-variant-numeric: tabular-nums;
+    }
+    .unit-pill.active { background: #F5C518; color: #1D1A17; border-color: #FFD95A; }
     @media (max-width: 720px) {
-      .hud-top { top: 8px; left: 8px; right: 8px; }
-      .hud-card { padding: 6px 10px; gap: 8px; }
-      .stop-name { max-width: 130px; font-size: 13px; }
-      .time-box input[type="range"] { width: 46px; }
-      .pill-btn { height: 32px; padding: 0 7px; font-size: 10.5px; }
-      .bus-card-wrap { width: 162px; top: auto; bottom: 86px; left: 10px; }
-      .bus-card { width: 100%; padding: 6px 8px; }
-      .bus-card-svg { height: 38px; }
-      .bus-card-svg.conecto-tall { height: 82px; }
-      .bus-spec-card { width: 220px; max-height: 44vh; }
+      .hud-top { top: 6px; left: 6px; right: 6px; flex-direction: column; align-items: stretch; gap: 5px; }
+      .hud-card { padding: 5px 9px; gap: 7px; width: 100%; }
+      .stop-name { max-width: 62vw; font-size: 12.5px; }
+      .hud-controls {
+        flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; gap: 5px; padding-bottom: 2px;
+      }
+      .hud-controls::-webkit-scrollbar { display: none; }
+      .pill-btn { height: 30px; padding: 0 8px; font-size: 10px; flex-shrink: 0; white-space: nowrap; }
+      .time-box { flex-shrink: 0; height: 30px; padding: 0 7px; }
+      .time-box input[type="range"] { width: 48px; }
+      .bus-card-wrap { width: 152px; top: auto; bottom: 136px; left: 8px; }
+      .bus-card { width: 100%; padding: 5px 7px; }
+      .bus-card-name { font-size: 10px; }
+      .bus-spec-btn { font-size: 8.5px; padding: 2px 5px; }
+      .bus-card-edit { font-size: 8.5px; }
+      .bus-card-svg { height: 36px; }
+      .bus-card-svg.conecto-tall { height: 74px; }
+      .bus-spec-card { width: 240px; max-height: 44vh; }
       .bus-card-meta { display: none; }
-      .dash-card { min-width: 132px; padding: 8px 10px; }
-      .speed-val { font-size: 22px; }
-      .action-btn { height: 52px; min-width: 60px; padding: 0 8px; font-size: 11px; }
+      .hud-bottom {
+        bottom: 6px; left: 6px; right: 6px;
+        flex-direction: column; align-items: stretch; gap: 5px;
+      }
+      .dash-card {
+        width: 100%; min-width: 0; padding: 6px 10px; gap: 3px; border-radius: 13px;
+        flex-direction: column;
+      }
+      .speed-row { gap: 8px; }
+      .speed-val { font-size: 20px; }
+      .limit-sign { width: 24px; height: 24px; font-size: 9.5px; border-width: 2.5px; }
+      .mini-stats { font-size: 9.5px; }
+      .fare-strip { margin-top: 2px; padding-top: 3px; font-size: 8.8px; }
+      .pedal-group {
+        display: grid; grid-template-columns: 1fr 0.78fr 0.78fr 0.96fr 1.08fr;
+        gap: 5px; width: 100%;
+      }
+      .action-btn {
+        height: 46px; min-width: 0 !important; width: 100%;
+        padding: 0 3px; font-size: 10px; border-radius: 12px; letter-spacing: 0.01em;
+      }
+      .action-btn span.key { display: none; }
+      .card-popup { right: 8px; bottom: 136px; padding: 5px 8px 5px 5px; gap: 7px; }
+      .card-popup svg { width: 32px; height: 48px; }
+      .cp-info { min-width: 66px; }
+      .cp-type { font-size: 10.5px; }
+      .cp-price { font-size: 10px; }
+      .route-drawer { top: 96px; left: 8px; right: 8px; width: auto; max-height: 46vh; }
+      .anons-panel { top: 96px; right: 8px; width: 196px; }
     }
     .hud-card { cursor: pointer; user-select: none; }
     .hud-card:hover { border-color: #F6C519; }
@@ -591,7 +633,29 @@
         { id: 'kent_lf', name: 'Otokar Kent LF', len: 12.00, wid: 2.55, eng: 'Cummins · 300 HP', body: '#F6C826', roof: '#FFF9EC', stripe: '#262320', baseFreq: 48, shiftCount: 6, note: '6 ileri otomatik' },
         { id: 'procity', name: 'BMC Procity', len: 12.09, wid: 2.55, eng: 'Cummins · 209 kW', body: '#EAB91C', roof: '#FFF6E3', stripe: '#201E1C', baseFreq: 47, shiftCount: 6, note: 'Tam alçak taban' },
         { id: 'procity_tr', name: 'BMC Procity TR+', len: 12.09, wid: 2.55, eng: 'Cummins · 209 kW', body: '#F4C420', roof: '#FFFFFF', stripe: '#B83227', baseFreq: 49, shiftCount: 6, note: 'TR+ gövde' },
-        { id: 'akia', name: 'Akia Ultra LF12 I', len: 12.00, wid: 2.55, eng: 'Solo Dizel · 12 m', body: '#F7CE3B', roof: '#FFFDF5', stripe: '#1B3A4B', baseFreq: 46, shiftCount: 6, note: '36 aktif filo' },
+        {
+          id: 'akia', name: 'Akia Ultra LF12 I', len: 12.00, wid: 2.55,
+          eng: 'Solo Dizel · 12 m', body: '#F5C922', roof: '#F7F7F5', stripe: '#181A1D',
+          baseFreq: 46, shiftCount: 6, note: '3 adet · A-376 / A-366 / A-374',
+          fleetType: 'ÖHO', plate: '34 HO 1375', doorNo: 'A-376', year: 2015,
+          operator: 'İstanbul Halk Ulaşım Tic. A.Ş.',
+          lineCount: '3 adet (A-376 · A-366 · A-374)',
+          busType: '12 m solo şehir içi otobüs (ilk nesil)',
+          dims: '12.000 × 2.550 mm',
+          engFull: 'Solo Dizel (6 silindir)',
+          power: 'Standart solo 12 m',
+          fuel: 'Dizel',
+          capacity: '98 yolcu (26 oturan + 72 ayakta)',
+          floor: 'Alçak taban',
+          rating: 4.0,
+          ratingNote: '3 araçlık filo · 98 yolcu',
+          detailed: true,
+          units: [
+            { doorNo: 'A-376', plate: '34 HO 1375', year: 2015 },
+            { doorNo: 'A-366', plate: '34 HO 1365', year: 2015 },
+            { doorNo: 'A-374', plate: '34 HO 1373', year: 2014 }
+          ]
+        },
         {
           id: 'cobra', name: 'Güleryüz Cobra GD-272 LF II', len: 12.00, wid: 2.50,
           eng: '290 BG / 210-221 kW', body: '#F5C922', roof: '#F4F4F2', stripe: '#181A1D',
@@ -1205,7 +1269,7 @@
       // ---------- State ----------
       const state = {
         started: false, finished: false, engineOn: false, rain: false,
-        busId: 'conecto', mode: 'realistic', trafficLevel: 'mid',
+        busId: 'conecto', busUnitIdx: 0, mode: 'realistic', trafficLevel: 'mid',
         busAngle: getLanePos(stops[0].dist, LANE_OFFSET).angle, steerAngle: 0,
         hazardOn: false, leftBlinkTimer: 0, lateralOffset: LANE_OFFSET, passingCar: false, drawerOpen: false, liveMode: false, anonsStartPlayed: false, anonsDepartPlayed: false, nextAnonsIdx: -1, arriveAnonsIdx: -1, warnAnonsIdx: -1, anonsPanelOpen: false,
         dist: stops[0].dist, speedMs: 0, prevDist: stops[0].dist,
@@ -1252,17 +1316,29 @@
       const pickReal = document.getElementById('pickReal'), pickArcade = document.getElementById('pickArcade'), startBtn = document.getElementById('startBtn'), restartBtn = document.getElementById('restartBtn');
       const statStops = document.getElementById('statStops'), statPax = document.getElementById('statPax'), statTime = document.getElementById('statTime');
 
+      function activeBusUnit(b) {
+        if (b && b.units && b.units.length) {
+          const u = b.units[state.busUnitIdx % b.units.length];
+          return { doorNo: u.doorNo, plate: u.plate, year: u.year };
+        }
+        return { doorNo: b.doorNo || '', plate: b.plate || '', year: b.year || '' };
+      }
       function renderBusSpecCard() {
         const b = currentBus();
         bscTitle.textContent = b.name;
         if (b.detailed) {
+          const u = activeBusUnit(b);
           const stars = '★'.repeat(Math.round(b.rating)) + '☆'.repeat(5 - Math.round(b.rating));
+          const unitPickerHtml = (b.units && b.units.length > 1)
+            ? `<div class="unit-picker">${b.units.map((un, idx) => `<button type="button" class="unit-pill${idx === (state.busUnitIdx % b.units.length) ? ' active' : ''}" data-unit-idx="${idx}">${un.doorNo} · ${un.plate} (${un.year})</button>`).join('')}</div>`
+            : '';
           bscBody.innerHTML = `
+            ${unitPickerHtml}
             <div class="bsc-badges">
-              <span class="bsc-badge plate"><span class="tr-band">TR</span>${b.plate}</span>
-              ${b.doorNo ? `<span class="bsc-badge">${b.doorNo}</span>` : ''}
+              <span class="bsc-badge plate"><span class="tr-band">TR</span>${u.plate}</span>
+              ${u.doorNo ? `<span class="bsc-badge">${u.doorNo}</span>` : ''}
               <span class="bsc-badge oho">${b.fleetType} Filo</span>
-              <span class="bsc-badge">${b.year}</span>
+              <span class="bsc-badge">${u.year}</span>
               <span class="bsc-badge">${stars} ${b.rating.toFixed(1).replace('.', ',')}</span>
             </div>
             <div class="bsc-grid">
@@ -1280,6 +1356,14 @@
               <div class="bsc-row"><span class="bsc-k">Taban</span><span class="bsc-v">${b.floor}</span></div>
               <div class="bsc-row"><span class="bsc-k">Değerlendirme</span><span class="bsc-v" style="color:#F5C518;">${b.ratingNote}</span></div>
             </div>`;
+          bscBody.querySelectorAll('[data-unit-idx]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              state.busUnitIdx = Number(btn.getAttribute('data-unit-idx')) || 0;
+              renderBusSideCard();
+              renderBusSpecCard();
+            });
+          });
         } else {
           bscBody.innerHTML = `
             <div class="bsc-grid">
@@ -1294,7 +1378,8 @@
       function renderBusSideCard() {
         const b = currentBus();
         busCardName.textContent = b.name;
-        busCardLen.textContent = b.detailed ? `${b.doorNo} · ${b.plate}` : `${b.len.toFixed(2).replace('.', ',')} m`;
+        const au = activeBusUnit(b);
+        busCardLen.textContent = b.detailed ? `${au.doorNo} · ${au.plate}` : `${b.len.toFixed(2).replace('.', ',')} m`;
         busCardEng.textContent = b.eng;
         const doorColor = state.doorOpen ? '#7AE2B3' : '#1E2228';
         const isNight = getPalette(state.timeOfDay, state.rain).nightAlpha > 0.2;
@@ -1737,6 +1822,128 @@
               <text x="28.6" y="51" font-size="2.95" font-weight="900" fill="#111111" text-anchor="middle">34 HO 1366</text>
             </g>
           `;
+        } else if (b.id === 'akia') {
+          const u = activeBusUnit(b);
+          busSideSvg.classList.add('conecto-tall');
+          busSideSvg.setAttribute('viewBox', '0 0 220 116');
+          let louvers = '';
+          for (let ly = 13.5; ly < 28.5; ly += 1.6) {
+            louvers += `<line x1="21" y1="${ly}" x2="35" y2="${ly}" stroke="#3A3E44" stroke-width="0.7"/>`;
+          }
+          const beam = (isNight && state.engineOn) ? `<polygon points="205,37 220,31 220,46 205,41" fill="rgba(255,232,163,0.45)"/>` : '';
+          const frontGlow = (isNight && state.engineOn) ? 'rgba(255,248,210,0.95)' : '#DDE2E6';
+          const rearGlow = brakeActive ? '#FF3B30' : '#A92420';
+          busSideSvg.innerHTML = `
+            <!-- AKIA ULTRA LF12 I SIDE VIEW (image_8fe399.jpg / image_8fe3a1.png) -->
+            <rect x="8" y="45" width="198" height="3.5" rx="2" fill="rgba(0,0,0,0.34)"/>
+            ${beam}
+            <!-- White roof AC unit + rear white pod -->
+            <path d="M126 11 L132 6.0 L176 6.0 L181 11 Z" fill="#F7F7F5" stroke="#A6ACB2" stroke-width="0.7"/>
+            <path d="M20 11 L24 7.6 L40 7.6 L44 11 Z" fill="#F7F7F5" stroke="#A6ACB2" stroke-width="0.7"/>
+            <rect x="10" y="10.5" width="196" height="33.5" rx="3" fill="#F5C922" stroke="#1E1A17" stroke-width="1.2"/>
+            <!-- Crisp white roof line & rear wrap -->
+            <rect x="10" y="10.5" width="196" height="2.2" rx="1" fill="#F7F7F5"/>
+            <rect x="10" y="10.5" width="5.5" height="20" rx="1" fill="#F7F7F5"/>
+            <!-- Flush black window band -->
+            <rect x="15.5" y="12.5" width="189" height="17" fill="#15181C"/>
+            <line x1="42" y1="12.8" x2="42" y2="29.5" stroke="#0C0E11" stroke-width="1.4"/>
+            <line x1="76" y1="12.8" x2="76" y2="29.5" stroke="#0C0E11" stroke-width="1.5"/>
+            <line x1="112" y1="12.8" x2="112" y2="29.5" stroke="#0C0E11" stroke-width="1.5"/>
+            <line x1="146" y1="12.8" x2="146" y2="29.5" stroke="#0C0E11" stroke-width="1.5"/>
+            <line x1="178" y1="12.8" x2="178" y2="29.5" stroke="#0C0E11" stroke-width="1.5"/>
+            <rect x="20" y="13" width="16" height="16" fill="#121417"/>
+            ${louvers}
+            <rect x="182" y="13.4" width="18" height="3.8" rx="0.8" fill="#111"/>
+            <text x="191" y="16.3" font-size="3.1" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            <!-- Lower body badges & door number -->
+            <text x="192" y="36.8" font-size="3.5" font-weight="900" fill="#1E2A4A" text-anchor="middle">${u.doorNo}</text>
+            <circle cx="114" cy="38.2" r="2.1" fill="#1E4B8A"/>
+            <circle cx="121" cy="38.2" r="2.1" fill="#C42B27"/>
+            <text x="131" y="39.4" font-size="3.1" font-weight="900" fill="#1A1A1A" text-anchor="middle">ÖHO</text>
+            <rect x="65" y="40.6" width="2.4" height="1.2" rx="0.4" fill="#FF9F1C"/>
+            <rect x="132" y="40.6" width="2.4" height="1.2" rx="0.4" fill="#FF9F1C"/>
+            <rect x="200" y="15" width="2.6" height="5.8" rx="0.6" fill="#181A1D"/>
+            <circle cx="52" cy="43.5" r="7" fill="#1A1A1A" stroke="#363636" stroke-width="1"/>
+            <circle cx="52" cy="43.5" r="3.4" fill="#B8BEC4"/>
+            <circle cx="52" cy="43.5" r="1.3" fill="#2A2C30"/>
+            <circle cx="158" cy="43.5" r="7" fill="#1A1A1A" stroke="#363636" stroke-width="1"/>
+            <circle cx="158" cy="43.5" r="3.4" fill="#B8BEC4"/>
+            <circle cx="158" cy="43.5" r="1.3" fill="#2A2C30"/>
+
+            <!-- AKIA FRONT VIEW (image_8fe3be.jpg / image_8fe3e0.jpg / image_8fe095.jpg) -->
+            <g transform="translate(28, 54)">
+              <text x="27" y="4.5" font-size="4.6" font-weight="800" fill="rgba(255,240,200,0.68)" text-anchor="middle">ÖN</text>
+              <rect x="2" y="7" width="50" height="47" rx="4.8" fill="#F7F7F5" stroke="#1E1A17" stroke-width="1.2"/>
+              <rect x="3.5" y="9" width="47" height="23" rx="2" fill="#181E24"/>
+              <rect x="8" y="10.2" width="38" height="5.2" rx="1" fill="#0F0F10"/>
+              <text x="27" y="14.4" font-size="4.4" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+              <!-- Signature black curved Akia mask band -->
+              <path d="M3.5 30 Q27 36.5 50.5 30 L50.5 35.5 Q27 39.5 3.5 35.5 Z" fill="#111316"/>
+              <text x="27" y="34.8" font-size="3.2" font-weight="900" fill="#E6E9EC" text-anchor="middle" letter-spacing="0.4">AKIA</text>
+              <!-- Yellow lower smile mask -->
+              <path d="M2 32.5 Q27 40 52 32.5 L52 49 Q52 54 47 54 L7 54 Q2 54 2 49 Z" fill="#F5C922" stroke="#1E1A17" stroke-width="1"/>
+              <!-- 3 blue accessibility icons left -->
+              <rect x="5.5" y="36.2" width="2.7" height="2.7" rx="0.4" fill="#1D5FA7"/>
+              <rect x="8.6" y="36.2" width="2.7" height="2.7" rx="0.4" fill="#1D5FA7"/>
+              <rect x="11.7" y="36.2" width="2.7" height="2.7" rx="0.4" fill="#1D5FA7"/>
+              <!-- Door code right -->
+              <text x="44.5" y="37.8" font-size="3" font-weight="900" fill="#1E2A4A" text-anchor="middle">${u.doorNo}</text>
+              <!-- Akia circular emblem + IBB/IETT -->
+              <circle cx="27" cy="43" r="3.1" fill="#181A1D" stroke="#DCE0E4" stroke-width="0.8"/>
+              <path d="M25.5 44.3 L27 40.9 L28.5 44.3 M25.9 43.3 L28.1 43.3" stroke="#FFFFFF" stroke-width="0.8" fill="none"/>
+              <circle cx="19" cy="42.4" r="1.5" fill="#1E4B8A"/>
+              <circle cx="35" cy="42.4" r="1.5" fill="#C42B27"/>
+              <!-- Diagonal triangular headlight pods + LED DRL strip -->
+              <polygon points="3.8,39.5 13,45 4.2,45.5" fill="#1C2024"/>
+              <circle cx="5.8" cy="42" r="0.95" fill="${frontGlow}"/><circle cx="7.4" cy="44" r="1.1" fill="${frontGlow}"/>
+              <polygon points="50.2,39.5 41,45 49.8,45.5" fill="#1C2024"/>
+              <circle cx="48.2" cy="42" r="0.95" fill="${frontGlow}"/><circle cx="46.6" cy="44" r="1.1" fill="${frontGlow}"/>
+              <line x1="6" y1="47.5" x2="14" y2="48.5" stroke="#FFFFFF" stroke-width="0.9" stroke-dasharray="1.1,0.9"/>
+              <line x1="48" y1="47.5" x2="40" y2="48.5" stroke="#FFFFFF" stroke-width="0.9" stroke-dasharray="1.1,0.9"/>
+              <!-- Realistic TR Plate -->
+              <rect x="15.5" y="47.8" width="23" height="5" rx="0.7" fill="#FFFFFF" stroke="#181818" stroke-width="0.6"/>
+              <rect x="15.5" y="47.8" width="3.2" height="5" rx="0.4" fill="#0B4EA2"/>
+              <text x="17.1" y="51.8" font-size="1.9" font-weight="900" fill="#FFFFFF" text-anchor="middle">TR</text>
+              <text x="28.6" y="51.4" font-size="2.95" font-weight="900" fill="#111111" text-anchor="middle">${u.plate}</text>
+              <!-- Mirrors -->
+              <rect x="-2" y="13" width="3.3" height="7.5" rx="0.9" fill="#181A1D"/>
+              <rect x="52.7" y="13" width="3.3" height="7.5" rx="0.9" fill="#181A1D"/>
+            </g>
+
+            <!-- AKIA REAR VIEW (image_8fe37b.png) -->
+            <g transform="translate(136, 54)">
+              <text x="27" y="4.5" font-size="4.6" font-weight="800" fill="rgba(255,240,200,0.68)" text-anchor="middle">ARKA</text>
+              <rect x="2" y="7" width="50" height="47" rx="4.8" fill="#F7F7F5" stroke="#1E1A17" stroke-width="1.2"/>
+              <rect x="5.5" y="10" width="43" height="23" rx="1.8" fill="#14171A"/>
+              <circle cx="9.2" cy="9.8" r="1.2" fill="${brakeActive ? '#FF453A' : '#9E2A22'}"/>
+              <circle cx="44.8" cy="9.8" r="1.2" fill="${brakeActive ? '#FF453A' : '#9E2A22'}"/>
+              <!-- Tall left rear cooling louver grille -->
+              <rect x="6.8" y="11.2" width="11" height="20" fill="#2A2E33"/>
+              <line x1="7.5" y1="14" x2="17" y2="14" stroke="#50555B" stroke-width="0.7"/>
+              <line x1="7.5" y1="17" x2="17" y2="17" stroke="#50555B" stroke-width="0.7"/>
+              <line x1="7.5" y1="20" x2="17" y2="20" stroke="#50555B" stroke-width="0.7"/>
+              <line x1="7.5" y1="23" x2="17" y2="23" stroke="#50555B" stroke-width="0.7"/>
+              <line x1="7.5" y1="26" x2="17" y2="26" stroke="#50555B" stroke-width="0.7"/>
+              <text x="33" y="15.2" font-size="4.2" font-weight="900" fill="#FF9F1C" text-anchor="middle">36</text>
+              <rect x="35.5" y="27.2" width="9.8" height="4.5" rx="1" fill="#F5F5F5"/>
+              <text x="40.4" y="30.4" font-size="2.2" font-weight="900" fill="#B82A26" text-anchor="middle">ALO 153</text>
+              <!-- Yellow lower panel -->
+              <rect x="2" y="33.5" width="50" height="20.5" rx="2.5" fill="#F5C922" stroke="#1E1A17" stroke-width="1"/>
+              <circle cx="11.5" cy="36.8" r="1.4" fill="#1E4B8A"/>
+              <circle cx="15.5" cy="36.8" r="1.4" fill="#C42B27"/>
+              <text x="39" y="37.4" font-size="3" font-weight="900" fill="#1E2A4A" text-anchor="middle">${u.doorNo}</text>
+              <text x="39" y="44.8" font-size="1.9" font-weight="800" fill="#2A2E33" text-anchor="middle">ULTRA LF 12</text>
+              <!-- Triple stacked round corner taillights -->
+              <circle cx="5.2" cy="36.5" r="1.5" fill="${rearGlow}"/><circle cx="5.2" cy="40" r="1.5" fill="#FFB020"/><circle cx="5.2" cy="43.5" r="1.5" fill="${rearGlow}"/>
+              <circle cx="48.8" cy="36.5" r="1.5" fill="${rearGlow}"/><circle cx="48.8" cy="40" r="1.5" fill="#FFB020"/><circle cx="48.8" cy="43.5" r="1.5" fill="${rearGlow}"/>
+              <line x1="2" y1="45.8" x2="52" y2="45.8" stroke="#B89412" stroke-width="0.8"/>
+              <!-- Realistic TR Plate -->
+              <rect x="15.5" y="47.4" width="23" height="5" rx="0.7" fill="#FFFFFF" stroke="#181818" stroke-width="0.6"/>
+              <rect x="15.5" y="47.4" width="3.2" height="5" rx="0.4" fill="#0B4EA2"/>
+              <text x="17.1" y="51.4" font-size="1.9" font-weight="900" fill="#FFFFFF" text-anchor="middle">TR</text>
+              <text x="28.6" y="51" font-size="2.95" font-weight="900" fill="#111111" text-anchor="middle">${u.plate}</text>
+            </g>
+          `;
         } else {
           busSideSvg.classList.remove('conecto-tall');
           busSideSvg.setAttribute('viewBox', '0 0 220 56');
@@ -1809,6 +2016,21 @@
             <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
           </svg>`;
         }
+        if (b.id === 'akia') {
+          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="32" height="33" rx="4" fill="#F7F7F5" stroke="#181818" stroke-width="1"/>
+            <rect x="6" y="5" width="28" height="14" rx="2" fill="#181E24"/>
+            <rect x="10" y="6.5" width="20" height="3.2" rx="0.6" fill="#0F0F10"/>
+            <text x="20" y="9.1" font-size="2.8" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            <path d="M5 18 Q20 22 35 18 L35 21 Q20 24 5 21 Z" fill="#111316"/>
+            <path d="M4 20 Q20 25 36 20 L36 33 Q36 36 33 36 L7 36 Q4 36 4 33 Z" fill="#F5C922"/>
+            <circle cx="20" cy="27" r="2.4" fill="#181A1D" stroke="#DCE0E4" stroke-width="0.7"/>
+            <polygon points="5,24.5 11.5,28.5 5.5,29" fill="#1C2024"/>
+            <polygon points="35,24.5 28.5,28.5 34.5,29" fill="#1C2024"/>
+            <rect x="13" y="31" width="14" height="3.2" rx="0.5" fill="#FFF" stroke="#181818" stroke-width="0.5"/>
+            <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
+          </svg>`;
+        }
         return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
           <rect x="5" y="4" width="30" height="32" rx="4" fill="${b.body}" stroke="#181818" stroke-width="1"/>
           <rect x="7" y="6" width="26" height="14" rx="2" fill="#252A30"/>
@@ -1832,8 +2054,8 @@
             const btn = document.createElement('button'); btn.type = 'button';
             btn.className = 'fleet-item' + (b.id === state.busId ? ' selected' : '');
             const stars = '★'.repeat(Math.round(b.rating)) + '☆'.repeat(5 - Math.round(b.rating));
-            btn.innerHTML = `${miniFrontSvg(b)}<div class="fleet-item-main"><div class="fleet-item-name"><span class="fleet-rank">#${idx + 1}</span>${b.name}</div><div class="fleet-item-spec">${b.doorNo} · ${b.plate} · ${b.year} · ${b.capacity.split(' ')[0]} yolcu</div><div class="fleet-item-spec" style="color:rgba(245,197,24,0.78);">${b.ratingNote}</div></div><div class="fleet-rating"><span class="fleet-stars">${stars}</span><span class="fleet-score">${b.rating.toFixed(1).replace('.', ',')}/5</span></div>`;
-            btn.addEventListener('click', () => { state.busId = b.id; buildFleetList(); renderBusSideCard(); showToast(`${b.name} (${b.doorNo}) seçildi`); });
+            btn.innerHTML = `${miniFrontSvg(b)}<div class="fleet-item-main"><div class="fleet-item-name"><span class="fleet-rank">#${idx + 1}</span>${b.name}</div><div class="fleet-item-spec">${b.units ? b.units.map(u => u.doorNo).join('/') : b.doorNo} · ${b.units ? (b.units.length + ' araç') : b.plate} · ${b.capacity.split(' ')[0]} yolcu</div><div class="fleet-item-spec" style="color:rgba(245,197,24,0.78);">${b.ratingNote}</div></div><div class="fleet-rating"><span class="fleet-stars">${stars}</span><span class="fleet-score">${b.rating.toFixed(1).replace('.', ',')}/5</span></div>`;
+            btn.addEventListener('click', () => { state.busId = b.id; state.busUnitIdx = 0; buildFleetList(); renderBusSideCard(); showToast(`${b.name} (${activeBusUnit(b).doorNo}) seçildi`); });
             fleetListEl.appendChild(btn);
           });
         }
@@ -2841,6 +3063,25 @@
           // Small round rear vent pod + left cooling louver strip
           ctx.fillStyle = '#EAEAE7'; ctx.beginPath(); ctx.arc(-bus.len * 0.39, -0.35, 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#14161A'; ctx.fillRect(-bus.len * 0.42, -bus.wid * 0.488, 1.15, 0.14);
+        } else if (bus.id === 'akia') {
+          ctx.fillStyle = '#F5C922'; drawRR(-bus.len / 2, -bus.wid / 2, bus.len, bus.wid, 0.54); ctx.fill();
+          ctx.strokeStyle = '#1E1A17'; ctx.lineWidth = 0.08; ctx.stroke();
+          ctx.fillStyle = '#15181C'; drawRR(-bus.len * 0.47, -bus.wid * 0.485, bus.len * 0.94, bus.wid * 0.97, 0.34); ctx.fill();
+          // Crisp full white roof (matches real overhead Akia photo image_8fe095.jpg)
+          ctx.fillStyle = '#F7F7F5'; drawRR(-bus.len * 0.485, -bus.wid * 0.435, bus.len * 0.97, bus.wid * 0.87, 0.42); ctx.fill();
+          ctx.strokeStyle = '#CDD2D6'; ctx.lineWidth = 0.08; ctx.stroke();
+          // Front panoramic dark windshield + amber 36 sign
+          ctx.fillStyle = '#171C22'; drawRR(bus.len * 0.41, -bus.wid * 0.42, 0.82, bus.wid * 0.84, 0.18); ctx.fill();
+          ctx.fillStyle = '#FFB020'; ctx.fillRect(bus.len * 0.44, -0.45, 0.11, 0.90);
+          // Front centered small roof hatch
+          ctx.fillStyle = '#EAEAE8'; ctx.strokeStyle = '#B8BDC2'; ctx.lineWidth = 0.06;
+          drawRR(bus.len * 0.25, -0.44, 0.86, 0.88, 0.12); ctx.fill(); ctx.stroke();
+          // Wide rounded front-mid white AC unit (image_8fe095.jpg)
+          ctx.fillStyle = '#EFEFED'; drawRR(-bus.len * 0.04, -bus.wid * 0.34, 3.05, bus.wid * 0.68, 0.36); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#D6DBE0'; drawRR(bus.len * 0.01, -bus.wid * 0.22, 1.80, bus.wid * 0.44, 0.20); ctx.fill();
+          // Rear white vent pod + left cooling louver strip
+          ctx.fillStyle = '#ECECE9'; drawRR(-bus.len * 0.43, -bus.wid * 0.32, 1.40, bus.wid * 0.64, 0.25); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#121417'; ctx.fillRect(-bus.len * 0.42, -bus.wid * 0.488, 1.15, 0.14);
         } else {
           ctx.fillStyle = bus.body; drawRR(-bus.len / 2, -bus.wid / 2, bus.len, bus.wid, 0.65); ctx.fill();
           ctx.fillStyle = bus.roof; drawRR(-bus.len * 0.4, -bus.wid * 0.38, bus.len * 0.76, bus.wid * 0.76, 0.4); ctx.fill();
