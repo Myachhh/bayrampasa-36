@@ -509,18 +509,37 @@
       }
 
       // ---------- Audio Engine (with automatic audio/*.mp3 real-sound override!) ----------
-      const realAudio = { kontak: null, rolanti: null, kapiAc: null, kapiKapa: null };
+      const realAudio = { kontak: null, rolanti: null, kapiAc: null, kapiKapa: null, frenHava: null };
+      let idleFade = 0, idleRate = 1.0, kontakStartedAt = 0, lastAirBrakeAt = 0, wasMovingForAirBrake = false;
       function tryLoadRealAudio() {
-        const files = [['kontak', 'audio/kontak.mp3'], ['rolanti', 'audio/rolanti.mp3'], ['kapiAc', 'audio/kapi_ac.mp3'], ['kapiKapa', 'audio/kapi_kapa.mp3']];
+        const files = [
+          ['kontak', 'audio/kontak.mp3'],
+          ['rolanti', 'audio/rolanti.mp3'],
+          ['kapiAc', 'audio/kapi_ac.mp3'],
+          ['kapiKapa', 'audio/kapi_kapa.mp3'],
+          ['frenHava', 'audio/fren_hava.mp3']
+        ];
         files.forEach(([key, url]) => {
           const a = new Audio();
           a.preload = 'auto';
-          a.addEventListener('canplaythrough', () => { realAudio[key] = a; if (key === 'rolanti') { a.loop = true; a.volume = 0.45; } }, { once: true });
+          if (key === 'rolanti') { a.loop = true; a.volume = 0; a.preservesPitch = false; }
+          if (key === 'kontak') a.volume = 0.82;
+          if (key === 'kapiAc' || key === 'kapiKapa') a.volume = 0.78;
+          if (key === 'frenHava') a.volume = 0.62;
+          a.addEventListener('canplaythrough', () => { realAudio[key] = a; }, { once: true });
           a.addEventListener('error', () => { realAudio[key] = null; }, { once: true });
           a.src = url;
         });
       }
       tryLoadRealAudio();
+      function playAirBrake() {
+        if (muted) return;
+        const now = performance.now();
+        if (now - lastAirBrakeAt < 2500) return;
+        lastAirBrakeAt = now;
+        if (realAudio.frenHava) { realAudio.frenHava.currentTime = 0; realAudio.frenHava.play().catch(() => {}); }
+        else if (audioCtx) { playNoiseBurst(0, 0.45, 2200, 0.8, 0.05); }
+      }
 
       let audioCtx = null, engOsc1 = null, engOsc2 = null, engSub = null, engGain = null, engFilter = null;
       let rainGain = null, muted = false, lastWarnBeep = 0, wiperTimer = 0;
@@ -720,13 +739,23 @@
       function toggleEngine() {
         initAudio();
         if (!state.engineOn) {
-          state.engineOn = true; playStarter();
-          if (realAudio.rolanti && !muted) realAudio.rolanti.play().catch(() => {});
+          state.engineOn = true;
+          kontakStartedAt = performance.now();
+          idleFade = 0;
+          idleRate = 0.92;
+          playStarter();
+          if (realAudio.rolanti && !muted) {
+            realAudio.rolanti.volume = 0;
+            realAudio.rolanti.playbackRate = 0.92;
+            realAudio.rolanti.play().catch(() => {});
+          }
           showToast(`${currentBus().name} çalıştırıldı`);
         } else {
           if (Math.abs(state.speedMs) > 0.6) { showToast('Kontağı kapatmak için önce durmalısın'); return; }
           state.engineOn = false; state.gas = false;
-          if (realAudio.rolanti) realAudio.rolanti.pause();
+          if (realAudio.kontak) { realAudio.kontak.pause(); realAudio.kontak.currentTime = 0; }
+          if (realAudio.rolanti) { realAudio.rolanti.pause(); realAudio.rolanti.volume = 0; }
+          idleFade = 0;
           playNoiseBurst(0.05, 0.28, 1200, 1.2, 0.04);
           showToast('Motor durduruldu');
         }
@@ -980,6 +1009,40 @@
           const p = smokePuffs[i]; p.life += dt;
           p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= (1 - dt * 1.8); p.vy *= (1 - dt * 1.8); p.r += dt * 2.1;
           if (p.life >= p.maxLife) smokePuffs.splice(i, 1);
+        }
+
+        // Automatic air-brake hiss when coming to a stop from speed
+        const absKmh = Math.abs(state.speedMs * 3.6);
+        if (absKmh > 12) wasMovingForAirBrake = true;
+        else if (wasMovingForAirBrake && absKmh < 1.2 && state.engineOn) {
+          wasMovingForAirBrake = false;
+          playAirBrake();
+        }
+
+        // Smooth real-audio crossfade (kontak -> rolanti) + dynamic RPM pitch/volume
+        if (realAudio.rolanti) {
+          if (muted || !state.engineOn) {
+            idleFade = Math.max(0, idleFade - dt * 4.5);
+            realAudio.rolanti.volume = Math.max(0, Math.min(1, idleFade * 0.42));
+          } else {
+            const sinceStart = (performance.now() - kontakStartedAt) / 1000;
+            const hasKontak = Boolean(realAudio.kontak);
+            let targetFade = 1.0;
+            if (hasKontak && sinceStart < 1.7) targetFade = 0.0;
+            else if (hasKontak && sinceStart < 3.5) targetFade = (sinceStart - 1.7) / 1.8;
+            idleFade += (targetFade - idleFade) * Math.min(1, dt * 4.0);
+
+            const sn = Math.min(1, Math.abs(state.speedMs) / cfg.maxFwdMs);
+            const gp = (sn * bus.shiftCount) % 1;
+            const isMoving = absKmh > 1.0;
+            const rpm = isMoving ? (0.22 + gp * 0.78) : 0.0;
+            const load = (state.gas && !state.doorOpen) ? 1.0 : (state.brake ? 0.55 : 0.35);
+            const targetRate = isMoving ? (0.96 + sn * 0.30 + rpm * 0.32 * load) : (state.gas ? 1.06 : 0.92);
+            idleRate += (targetRate - idleRate) * Math.min(1, dt * 5.2);
+            realAudio.rolanti.playbackRate = Math.max(0.85, Math.min(1.65, idleRate));
+            const targetVol = (0.36 + sn * 0.16 + rpm * 0.24 * load) * idleFade;
+            realAudio.rolanti.volume = Math.max(0, Math.min(0.85, targetVol));
+          }
         }
 
         if (engOsc1 && engOsc2 && engSub && engGain && engFilter && audioCtx) {
