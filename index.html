@@ -243,6 +243,18 @@
     .rd-row.next::before { background: #F6C519; box-shadow: 0 0 8px #F6C519; }
     .action-btn.mini { min-width: 56px; font-size: 10.5px; }
     .action-btn.hazard-on { background: #E68A1E; border-color: #FFD166; color: #1E1A17; }
+    .anons-panel {
+      position: fixed; right: 12px; top: 58px; width: 215px; z-index: 26;
+      background: rgba(24, 20, 18, 0.94); border: 1.5px solid rgba(255, 248, 232, 0.18);
+      border-radius: 13px; padding: 8px; display: none; flex-direction: column; gap: 6px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.4); backdrop-filter: blur(8px);
+    }
+    .anons-panel.open { display: flex; }
+    .anons-item {
+      background: rgba(255,248,232,0.08); color: #FFF8EB; border: 1px solid rgba(255,248,232,0.14);
+      border-radius: 9px; padding: 8px 10px; font-size: 11.5px; font-weight: 700; text-align: left; cursor: pointer;
+    }
+    .anons-item:hover { background: rgba(246,197,25,0.22); border-color: #F6C519; color: #F6C519; }
   </style>
 </head>
 <body>
@@ -264,6 +276,7 @@
       <button class="pill-btn" id="rainBtn" type="button">Hava: Açık</button>
       <button class="pill-btn" id="trafficBtn" type="button" title="Trafik yoğunluğunu değiştir">Trafik: Orta</button>
       <button class="pill-btn" id="liveBtn" type="button" title="Bayrampaşa gerçek saat ve hava durumunu bağla">Canlı: Kapalı</button>
+      <button class="pill-btn" id="anonsBtn" type="button" title="Manuel anons paneli">Anons</button>
       <div class="time-box" title="Günün saati">
         <span id="timeLabel">08:00</span>
         <input id="timeSlider" type="range" min="0" max="1439" value="480" aria-label="Günün saati" />
@@ -287,6 +300,11 @@
     </div>
   </button>
 
+  <div class="anons-panel" id="anonsPanel">
+    <button class="anons-item" id="anPlay36" type="button">36 Hat Anonsu</button>
+    <button class="anons-item" id="anPlayKapi" type="button">Kapı Önü Uyarısı</button>
+    <button class="anons-item" id="anPlayDugme" type="button">İnecek Var Düğmesi</button>
+  </div>
   <div class="route-drawer" id="routeDrawer">
     <div class="rd-head"><span>36 Bayrampaşa Hat Şeridi</span><button class="rd-close" id="routeCloseBtn" type="button">✕</button></div>
     <div class="rd-list" id="routeDrawerList"></div>
@@ -590,7 +608,11 @@
           ['sinyal', 'audio/sinyal.mp3'],
           ['durakZil', 'audio/durak_zil.mp3'],
           ['kartYetersiz', 'audio/kart_yetersiz.mp3'],
-          ['anons36', 'audio/anons_36.mp3']
+          ['anons36', 'audio/anons_36.mp3'],
+          ['sonrakiDurak', 'audio/sonraki_durak.mp3'],
+          ['uyariDugme', 'audio/uyari_dugme.mp3'],
+          ['uyariKapi', 'audio/uyari_kapi.mp3'],
+          ...Array.from({length: 13}, (_, i) => ['durak_' + i, `audio/durak_${i}.mp3`])
         ];
         files.forEach(([key, url]) => {
           const a = new Audio();
@@ -601,7 +623,7 @@
           if (key === 'frenHava') a.volume = 0.62;
           if (key === 'korna') { a.volume = 0.90; a.loop = true; }
           if (key === 'sinyal') { a.loop = true; a.volume = 0.24; }
-          if (key === 'anons36') a.volume = 0.85;
+          if (key === 'anons36' || key === 'sonrakiDurak' || key === 'uyariDugme' || key === 'uyariKapi' || key.startsWith('durak_')) a.volume = 0.86;
           if (key === 'kartYetersiz') a.volume = 0.78;
           if (key === 'durakZil') a.volume = 0.72;
           a.addEventListener('canplaythrough', () => { realAudio[key] = a; }, { once: true });
@@ -695,11 +717,30 @@
           setTimeout(() => toStop.forEach(o => { try { o.stop(); } catch(e){} }), 60);
         }
       }
-      function playAnons36() {
-        if (muted || !realAudio.anons36) return;
-        realAudio.anons36.currentTime = 0;
-        realAudio.anons36.play().catch(() => {});
+      const anonsQueue = [];
+      let anonsBusy = false;
+      function pumpAnonsQueue() {
+        if (anonsBusy || muted || anonsQueue.length === 0) return;
+        const key = anonsQueue.shift();
+        const a = realAudio[key];
+        if (!a) { pumpAnonsQueue(); return; }
+        anonsBusy = true;
+        a.currentTime = 0;
+        const done = () => {
+          a.removeEventListener('ended', done);
+          a.removeEventListener('error', done);
+          setTimeout(() => { anonsBusy = false; pumpAnonsQueue(); }, 120);
+        };
+        a.addEventListener('ended', done, { once: true });
+        a.addEventListener('error', done, { once: true });
+        a.play().catch(done);
       }
+      function queueAnons(keys) {
+        if (muted) return;
+        keys.forEach(k => { if (realAudio[k]) anonsQueue.push(k); });
+        pumpAnonsQueue();
+      }
+      function playAnons36() { queueAnons(['anons36']); }
       function ensureGaplessRolanti() {
         if (!audioCtx || rolantiBuffer || rolantiLoading) return;
         rolantiLoading = true;
@@ -871,7 +912,7 @@
         started: false, finished: false, engineOn: false, rain: false,
         busId: 'new_conecto', mode: 'realistic', trafficLevel: 'mid',
         busAngle: getLanePos(stops[0].dist, LANE_OFFSET).angle, steerAngle: 0,
-        hazardOn: false, leftBlinkTimer: 0, lateralOffset: LANE_OFFSET, passingCar: false, drawerOpen: false, liveMode: false, anonsStartPlayed: false, anonsDepartPlayed: false,
+        hazardOn: false, leftBlinkTimer: 0, lateralOffset: LANE_OFFSET, passingCar: false, drawerOpen: false, liveMode: false, anonsStartPlayed: false, anonsDepartPlayed: false, nextAnonsIdx: -1, arriveAnonsIdx: -1, warnAnonsIdx: -1, anonsPanelOpen: false,
         dist: stops[0].dist, speedMs: 0, prevDist: stops[0].dist,
         doorOpen: false, doorAnim: 0, pax: 0, totalPaxCarried: 0,
         currentStopIdx: 0, servedCount: 0, elapsed: 0, worldTime: 0,
@@ -899,7 +940,7 @@
       // ---------- DOM ----------
       const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
       const nextStopNameEl = document.getElementById('nextStopName'), nextStopMetaEl = document.getElementById('nextStopMeta');
-      const engineBtn = document.getElementById('engineBtn'), modeBtn = document.getElementById('modeBtn'), rainBtn = document.getElementById('rainBtn'), trafficBtn = document.getElementById('trafficBtn'), btnHorn = document.getElementById('btnHorn'), btnHazard = document.getElementById('btnHazard'), routeCardBtn = document.getElementById('routeCardBtn'), routeDrawer = document.getElementById('routeDrawer'), routeCloseBtn = document.getElementById('routeCloseBtn'), routeDrawerList = document.getElementById('routeDrawerList'), liveBtn = document.getElementById('liveBtn');
+      const engineBtn = document.getElementById('engineBtn'), modeBtn = document.getElementById('modeBtn'), rainBtn = document.getElementById('rainBtn'), trafficBtn = document.getElementById('trafficBtn'), btnHorn = document.getElementById('btnHorn'), btnHazard = document.getElementById('btnHazard'), routeCardBtn = document.getElementById('routeCardBtn'), routeDrawer = document.getElementById('routeDrawer'), routeCloseBtn = document.getElementById('routeCloseBtn'), routeDrawerList = document.getElementById('routeDrawerList'), liveBtn = document.getElementById('liveBtn'), anonsBtn = document.getElementById('anonsBtn'), anonsPanel = document.getElementById('anonsPanel');
       const timeLabelEl = document.getElementById('timeLabel'), timeSlider = document.getElementById('timeSlider');
       const zoomInBtn = document.getElementById('zoomInBtn'), zoomOutBtn = document.getElementById('zoomOutBtn');
       const camBtn = document.getElementById('camBtn'), muteBtn = document.getElementById('muteBtn');
@@ -1095,7 +1136,7 @@
         startOverlay.classList.add('hidden'); finishOverlay.classList.add('hidden');
         applyModeUI(); applyEngineUI(); renderBusSideCard(); initAudio();
         showStopSign(stops[0].name, 3000);
-        state.anonsStartPlayed = false; state.anonsDepartPlayed = false;
+        state.anonsStartPlayed = false; state.anonsDepartPlayed = false; state.nextAnonsIdx = -1; state.arriveAnonsIdx = -1; state.warnAnonsIdx = -1; anonsQueue.length = 0; anonsBusy = false;
         showToast('Önce üstteki Kontak butonuyla (C) motoru çalıştır!');
         setTimeout(() => { if (!state.anonsStartPlayed) { state.anonsStartPlayed = true; playAnons36(); } }, 650);
         updateHud();
@@ -1158,6 +1199,14 @@
       });
       busCardBtn.addEventListener('click', () => { buildFleetList(); garageOverlay.classList.remove('hidden'); });
       closeGarageBtn.addEventListener('click', () => { garageOverlay.classList.add('hidden'); });
+      anonsBtn.addEventListener('click', () => {
+        state.anonsPanelOpen = !state.anonsPanelOpen;
+        anonsPanel.classList.toggle('open', state.anonsPanelOpen);
+        anonsBtn.classList.toggle('active', state.anonsPanelOpen);
+      });
+      document.getElementById('anPlay36').addEventListener('click', () => { initAudio(); queueAnons(['anons36']); showToast('36 hat anonsu çalıyor'); });
+      document.getElementById('anPlayKapi').addEventListener('click', () => { initAudio(); queueAnons(['uyariKapi']); showToast('Kapı önü uyarısı çalıyor'); });
+      document.getElementById('anPlayDugme').addEventListener('click', () => { initAudio(); queueAnons(['uyariDugme']); showToast('İnecek var uyarısı çalıyor'); });
       function renderRouteDrawer() {
         routeDrawerList.innerHTML = '';
         stops.forEach(s => {
@@ -1329,8 +1378,8 @@
             nextTapDelay = 1.65 + rand() * 0.95;
           }
         } else {
-          // Ensure the very first tap after stepping on also has a natural brief pause
-          nextTapDelay = Math.max(nextTapDelay, 0.55);
+          // Very first passenger taps quickly after boarding; subsequent ones stay nicely spaced!
+          nextTapDelay = 0.22;
         }
         if (state.liveMode && (performance.now() - lastLiveSyncAt > 60000)) {
           lastLiveSyncAt = performance.now();
@@ -1412,8 +1461,30 @@
         }
         const nextStop = stops[state.currentStopIdx];
         if (nextStop && !nextStop.served) {
-          if (state.chimePlayedIdx !== nextStop.index && state.dist >= nextStop.dist - 65 && state.dist < nextStop.dist + 10) { state.chimePlayedIdx = nextStop.index; playChime(); }
-          if (state.bannerShownIdx !== nextStop.index && Math.abs(state.dist - nextStop.dist) <= STOP_BAY_HALF) { state.bannerShownIdx = nextStop.index; showStopSign(nextStop.name, 3200); }
+          const distLeft = nextStop.dist - state.dist;
+          // 1. Next stop announcement well before reaching the stop
+          if (nextStop.index > 0 && state.nextAnonsIdx !== nextStop.index && distLeft > 95 && distLeft < 210) {
+            state.nextAnonsIdx = nextStop.index;
+            const keys = ['sonrakiDurak'];
+            if (nextStop.index <= 12) keys.push('durak_' + nextStop.index);
+            queueAnons(keys);
+          }
+          // 2. Occasional courtesy warning ONLY on long stretches (> 320m gap, 35% chance)
+          const prevSt = nextStop.index > 0 ? stops[nextStop.index - 1] : null;
+          if (prevSt && (nextStop.dist - prevSt.dist) > 320 && state.warnAnonsIdx !== nextStop.index && state.dist > prevSt.dist + 110 && distLeft > 175) {
+            state.warnAnonsIdx = nextStop.index;
+            if (rand() < 0.35) queueAnons([rand() < 0.5 ? 'uyariDugme' : 'uyariKapi']);
+          }
+          // 3. Real İETT arrival chime + stop name when arriving right at the stop bay
+          if (state.arriveAnonsIdx !== nextStop.index && Math.abs(distLeft) <= STOP_BAY_HALF + 8) {
+            state.arriveAnonsIdx = nextStop.index;
+            const keys = ['durakZil'];
+            if (nextStop.index <= 12) keys.push('durak_' + nextStop.index);
+            queueAnons(keys);
+          }
+          if (state.bannerShownIdx !== nextStop.index && Math.abs(distLeft) <= STOP_BAY_HALF) {
+            state.bannerShownIdx = nextStop.index; showStopSign(nextStop.name, 3200);
+          }
         }
 
         const busPos = getLanePos(state.dist, state.lateralOffset);
