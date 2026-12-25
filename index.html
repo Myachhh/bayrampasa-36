@@ -261,17 +261,39 @@
     .mode-card.selected { background: rgba(245, 197, 24, 0.18); border-color: #F5C518; }
     .mode-card .m-title { font-size: 13.5px; font-weight: 800; margin-bottom: 2px; }
     .mode-card .m-desc { font-size: 10.5px; color: rgba(255, 246, 230, 0.72); line-height: 1.3; }
-    .fleet-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; text-align: left; max-height: 280px; overflow-y: auto; }
+    /* Custom themed scrollbars (no ugly default browser scrollbar!) */
+    .fleet-list, .route-drawer, .bus-spec-card {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 197, 24, 0.65) rgba(255, 246, 230, 0.06);
+      overscroll-behavior: contain;
+    }
+    .fleet-list::-webkit-scrollbar, .route-drawer::-webkit-scrollbar, .bus-spec-card::-webkit-scrollbar { width: 7px; }
+    .fleet-list::-webkit-scrollbar-track, .route-drawer::-webkit-scrollbar-track, .bus-spec-card::-webkit-scrollbar-track {
+      background: rgba(255, 246, 230, 0.06); border-radius: 8px;
+    }
+    .fleet-list::-webkit-scrollbar-thumb, .route-drawer::-webkit-scrollbar-thumb, .bus-spec-card::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #F5C518, #C99A0E); border-radius: 8px; border: 1.5px solid rgba(20, 18, 16, 0.6);
+    }
+    .fleet-list::-webkit-scrollbar-thumb:hover, .route-drawer::-webkit-scrollbar-thumb:hover, .bus-spec-card::-webkit-scrollbar-thumb:hover {
+      background: #FFD43B;
+    }
+    .fleet-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; text-align: left; max-height: 310px; overflow-y: auto; padding-right: 4px; }
+    .fleet-sec-lbl { font-size: 9.5px; font-weight: 800; letter-spacing: 0.4px; color: rgba(245, 197, 24, 0.78); text-transform: uppercase; margin: 4px 2px 1px; }
     .fleet-item {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 12px; border-radius: 12px; background: rgba(255, 246, 230, 0.06);
+      padding: 8px 10px; border-radius: 12px; background: rgba(255, 246, 230, 0.06);
       border: 1.5px solid rgba(255, 246, 230, 0.12); color: #FFF6E6; cursor: pointer;
     }
     .fleet-item.selected { background: rgba(245, 197, 24, 0.18); border-color: #F5C518; }
-    .fleet-item-main { display: flex; flex-direction: column; gap: 1px; }
-    .fleet-item-name { font-size: 13px; font-weight: 800; }
-    .fleet-item-spec { font-size: 10.5px; color: rgba(255, 246, 230, 0.68); }
-    .fleet-swatch { width: 22px; height: 14px; border-radius: 4px; border: 1.5px solid rgba(0,0,0,0.35); flex-shrink: 0; }
+    .fleet-front-thumb { width: 38px; height: 38px; flex-shrink: 0; border-radius: 6px; background: rgba(0,0,0,0.28); padding: 2px; }
+    .fleet-item-main { display: flex; flex-direction: column; gap: 1.5px; flex: 1; min-width: 0; }
+    .fleet-item-name { font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .fleet-rank { font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 5px; background: #F5C518; color: #1D1A17; }
+    .fleet-item-spec { font-size: 10px; color: rgba(255, 246, 230, 0.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fleet-rating { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0; }
+    .fleet-stars { font-size: 10.5px; color: #F5C518; letter-spacing: 0.5px; line-height: 1; }
+    .fleet-score { font-size: 9.5px; font-weight: 800; color: rgba(255, 246, 230, 0.85); font-variant-numeric: tabular-nums; }
+    .fleet-swatch { width: 18px; height: 12px; border-radius: 3px; border: 1.5px solid rgba(0,0,0,0.35); flex-shrink: 0; }
     .modal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
     .stat-box { background: rgba(255, 246, 230, 0.06); border: 1px solid rgba(255, 246, 230, 0.1); border-radius: 12px; padding: 10px 6px; }
     .stat-box .num { font-size: 17px; font-weight: 800; color: #F5C518; }
@@ -531,7 +553,7 @@
           id: 'new_conecto', name: 'Mercedes-Benz New Conecto', len: 12.13, wid: 2.55,
           eng: 'OM 936 · 299 BG', body: '#F5CA22', roof: '#F7F7F5', stripe: '#181A1D',
           baseFreq: 44, shiftCount: 6, note: '2017 · ÖHO · 34 HO 1360',
-          fleetType: 'ÖHO', plate: '34 HO 1360', year: 2017,
+          fleetType: 'ÖHO', plate: '34 HO 1360', doorNo: 'A-361', year: 2017,
           operator: 'İstanbul Halk Ulaşım Tic. A.Ş.',
           lineCount: '1 adet (36 hattında tek araç)',
           busType: '12 m solo şehir içi otobüs',
@@ -541,7 +563,11 @@
           torque: '1.200 Nm',
           emission: 'Euro 6',
           fuel: 'Dizel',
-          floor: 'Alçak taban'
+          capacity: '101 yolcu (26+1 oturan + 75 ayakta)',
+          floor: 'Alçak taban',
+          rating: 4.8,
+          ratingNote: 'Euro 6 · En güçlü & en yeni',
+          detailed: true
         },
         {
           id: 'conecto', name: 'Mercedes-Benz Conecto', len: 11.95, wid: 2.55,
@@ -556,13 +582,35 @@
           emission: 'Euro 4 / Euro 5',
           fuel: 'Dizel',
           gearbox: 'Voith DIWA 864.5 / ZF Ecomat 2 Plus (otomatik)',
-          floor: 'Alçak taban'
+          capacity: '102 yolcu (26+1 oturan + 76 ayakta)',
+          floor: 'Alçak taban',
+          rating: 4.2,
+          ratingNote: 'Yüksek kapasite · Dengeli',
+          detailed: true
         },
         { id: 'kent_lf', name: 'Otokar Kent LF', len: 12.00, wid: 2.55, eng: 'Cummins · 300 HP', body: '#F6C826', roof: '#FFF9EC', stripe: '#262320', baseFreq: 48, shiftCount: 6, note: '6 ileri otomatik' },
         { id: 'procity', name: 'BMC Procity', len: 12.09, wid: 2.55, eng: 'Cummins · 209 kW', body: '#EAB91C', roof: '#FFF6E3', stripe: '#201E1C', baseFreq: 47, shiftCount: 6, note: 'Tam alçak taban' },
         { id: 'procity_tr', name: 'BMC Procity TR+', len: 12.09, wid: 2.55, eng: 'Cummins · 209 kW', body: '#F4C420', roof: '#FFFFFF', stripe: '#B83227', baseFreq: 49, shiftCount: 6, note: 'TR+ gövde' },
         { id: 'akia', name: 'Akia Ultra LF12 I', len: 12.00, wid: 2.55, eng: 'Solo Dizel · 12 m', body: '#F7CE3B', roof: '#FFFDF5', stripe: '#1B3A4B', baseFreq: 46, shiftCount: 6, note: '36 aktif filo' },
-        { id: 'cobra', name: 'Güleryüz Cobra GD-272 LF II', len: 12.00, wid: 2.55, eng: 'Solo Dizel · 12 m', body: '#F2BC1A', roof: '#FFF4DA', stripe: '#3A2E25', baseFreq: 45, shiftCount: 6, note: '36 aktif filo' },
+        {
+          id: 'cobra', name: 'Güleryüz Cobra GD-272 LF II', len: 12.00, wid: 2.50,
+          eng: '290 BG / 210-221 kW', body: '#F5C922', roof: '#F4F4F2', stripe: '#181A1D',
+          baseFreq: 45, shiftCount: 6, note: '2014 · A-367 · 34 HO 1366',
+          fleetType: 'ÖHO', plate: '34 HO 1366', doorNo: 'A-367', year: 2014,
+          operator: 'İstanbul Halk Ulaşım Tic. A.Ş.',
+          lineCount: '1 adet (36 hattında tek araç)',
+          busType: '12 m solo şehir içi otobüs',
+          dims: '12.000 × 2.500 × 3.120 mm (klimalı)',
+          engFull: 'MAN D0836 LOH (290 BG) / Cummins ISB 6.7 (221 kW) / MB OM 926 LA (210 kW)',
+          power: '210–221 kW (≈282–290 BG)',
+          gearbox: 'ZF Ecolife 6AP, 6 ileri otomatik',
+          fuel: 'Dizel',
+          capacity: '94 yolcu (30 oturan + 64 ayakta)',
+          floor: 'Alçak taban',
+          rating: 3.7,
+          ratingNote: 'En fazla koltuk (30) · Daha eski',
+          detailed: true
+        },
         { id: 'citiport', name: 'Isuzu Citiport', len: 12.03, wid: 2.55, eng: 'Solo Dizel · 12 m', body: '#F5C922', roof: '#FFF9EA', stripe: '#2B3038', baseFreq: 50, shiftCount: 6, note: '36 aktif filo' },
         { id: 'citiport_2', name: 'Isuzu Citiport II', len: 12.03, wid: 2.55, eng: 'Solo Dizel · 12 m', body: '#F9CF33', roof: '#FFFFFF', stripe: '#D63327', baseFreq: 52, shiftCount: 6, note: 'Yenilenen ön yüz' }
       ];
@@ -1207,28 +1255,30 @@
       function renderBusSpecCard() {
         const b = currentBus();
         bscTitle.textContent = b.name;
-        if (b.id === 'conecto' || b.id === 'new_conecto') {
-          const extraRows = b.id === 'new_conecto'
-            ? `<div class="bsc-row"><span class="bsc-k">Boyutlar</span><span class="bsc-v">${b.dims}</span></div>
-               <div class="bsc-row"><span class="bsc-k">Tork</span><span class="bsc-v">${b.torque}</span></div>`
-            : `<div class="bsc-row"><span class="bsc-k">Şanzıman</span><span class="bsc-v">${b.gearbox}</span></div>`;
+        if (b.detailed) {
+          const stars = '★'.repeat(Math.round(b.rating)) + '☆'.repeat(5 - Math.round(b.rating));
           bscBody.innerHTML = `
             <div class="bsc-badges">
               <span class="bsc-badge plate"><span class="tr-band">TR</span>${b.plate}</span>
               ${b.doorNo ? `<span class="bsc-badge">${b.doorNo}</span>` : ''}
               <span class="bsc-badge oho">${b.fleetType} Filo</span>
               <span class="bsc-badge">${b.year}</span>
+              <span class="bsc-badge">${stars} ${b.rating.toFixed(1).replace('.', ',')}</span>
             </div>
             <div class="bsc-grid">
               <div class="bsc-row"><span class="bsc-k">Operatör</span><span class="bsc-v">${b.operator}</span></div>
               <div class="bsc-row"><span class="bsc-k">36 Hattında</span><span class="bsc-v" style="color:#F5C518;">${b.lineCount}</span></div>
               <div class="bsc-row"><span class="bsc-k">Araç Tipi</span><span class="bsc-v">${b.busType}</span></div>
+              ${b.dims ? `<div class="bsc-row"><span class="bsc-k">Boyutlar</span><span class="bsc-v">${b.dims}</span></div>` : ''}
               <div class="bsc-row"><span class="bsc-k">Motor</span><span class="bsc-v">${b.engFull}</span></div>
               <div class="bsc-row"><span class="bsc-k">Güç</span><span class="bsc-v">${b.power}</span></div>
-              ${extraRows}
-              <div class="bsc-row"><span class="bsc-k">Emisyon</span><span class="bsc-v">${b.emission}</span></div>
+              ${b.torque ? `<div class="bsc-row"><span class="bsc-k">Tork</span><span class="bsc-v">${b.torque}</span></div>` : ''}
+              ${b.gearbox ? `<div class="bsc-row"><span class="bsc-k">Şanzıman</span><span class="bsc-v">${b.gearbox}</span></div>` : ''}
+              ${b.emission ? `<div class="bsc-row"><span class="bsc-k">Emisyon</span><span class="bsc-v">${b.emission}</span></div>` : ''}
               <div class="bsc-row"><span class="bsc-k">Yakıt</span><span class="bsc-v">${b.fuel}</span></div>
+              ${b.capacity ? `<div class="bsc-row"><span class="bsc-k">Kapasite</span><span class="bsc-v" style="color:#7AE2B3;">${b.capacity}</span></div>` : ''}
               <div class="bsc-row"><span class="bsc-k">Taban</span><span class="bsc-v">${b.floor}</span></div>
+              <div class="bsc-row"><span class="bsc-k">Değerlendirme</span><span class="bsc-v" style="color:#F5C518;">${b.ratingNote}</span></div>
             </div>`;
         } else {
           bscBody.innerHTML = `
@@ -1244,7 +1294,7 @@
       function renderBusSideCard() {
         const b = currentBus();
         busCardName.textContent = b.name;
-        busCardLen.textContent = b.id === 'conecto' ? `${b.doorNo} · ${b.plate}` : (b.id === 'new_conecto' ? `${b.fleetType} · ${b.plate}` : `${b.len.toFixed(2).replace('.', ',')} m`);
+        busCardLen.textContent = b.detailed ? `${b.doorNo} · ${b.plate}` : `${b.len.toFixed(2).replace('.', ',')} m`;
         busCardEng.textContent = b.eng;
         const doorColor = state.doorOpen ? '#7AE2B3' : '#1E2228';
         const isNight = getPalette(state.timeOfDay, state.rain).nightAlpha > 0.2;
@@ -1501,8 +1551,9 @@
               <!-- Mercedes star -->
               <circle cx="27" cy="39.5" r="2.9" fill="#121417" stroke="#E0E4E8" stroke-width="0.8"/>
               <path d="M27 36.9 L27 39.5 M27 39.5 L24.9 40.9 M27 39.5 L29.1 40.9" stroke="#FFFFFF" stroke-width="0.8"/>
-              <!-- ÖHO badge -->
+              <!-- ÖHO badge + A-361 door code -->
               <text x="35.5" y="40.6" font-size="2.7" font-weight="900" fill="#F0F2F4" text-anchor="middle">ÖHO</text>
+              <text x="45.5" y="36.2" font-size="2.9" font-weight="900" fill="#1E2A4A" text-anchor="middle">A-361</text>
               <!-- Boomerang vertical swept headlight pods -->
               <path d="M3.5 36.5 L8 37.5 L9.8 44.5 L4.5 44 Z" fill="#15171A"/>
               <circle cx="6.2" cy="39" r="1.05" fill="${frontGlow}"/>
@@ -1553,6 +1604,7 @@
               <circle cx="15" cy="39.2" r="1.8" fill="#1E4B8A"/>
               <circle cx="19.5" cy="39.2" r="1.8" fill="#C42B27"/>
               <text x="27" y="40.3" font-size="3" font-weight="900" fill="#1A1A1A" text-anchor="middle">ÖHO</text>
+              <text x="41.5" y="36.4" font-size="2.9" font-weight="900" fill="#1E2A4A" text-anchor="middle">A-361</text>
               <line x1="2" y1="45.8" x2="52" y2="45.8" stroke="#B89412" stroke-width="0.8"/>
               <circle cx="8" cy="49.2" r="1.3" fill="#A92420"/>
               <circle cx="46" cy="49.2" r="1.3" fill="#A92420"/>
@@ -1561,6 +1613,128 @@
               <rect x="15.5" y="47.4" width="3.2" height="5" rx="0.4" fill="#0B4EA2"/>
               <text x="17.1" y="51.4" font-size="1.9" font-weight="900" fill="#FFFFFF" text-anchor="middle">TR</text>
               <text x="28.6" y="51" font-size="2.95" font-weight="900" fill="#111111" text-anchor="middle">34 HO 1360</text>
+            </g>
+          `;
+        } else if (b.id === 'cobra') {
+          busSideSvg.classList.add('conecto-tall');
+          busSideSvg.setAttribute('viewBox', '0 0 220 116');
+          let dama = '';
+          for (let dx = 10; dx < 204; dx += 4) {
+            const on1 = ((dx - 10) / 4) % 2 === 0;
+            dama += `<rect x="${dx}" y="29" width="4" height="2" fill="${on1 ? '#FFFFFF' : '#F5C922'}"/>`;
+            dama += `<rect x="${dx}" y="31" width="4" height="2" fill="${on1 ? '#F5C922' : '#FFFFFF'}"/>`;
+          }
+          let louvers = '';
+          for (let ly = 13.5; ly < 28.5; ly += 1.6) {
+            louvers += `<line x1="22" y1="${ly}" x2="36" y2="${ly}" stroke="#383B40" stroke-width="0.7"/>`;
+          }
+          const beam = (isNight && state.engineOn) ? `<polygon points="205,37 220,31 220,46 205,41" fill="rgba(255,232,163,0.45)"/>` : '';
+          const frontGlow = (isNight && state.engineOn) ? 'rgba(255,248,210,0.95)' : '#DDE2E6';
+          const rearGlow = brakeActive ? '#FF3B30' : '#A92420';
+          busSideSvg.innerHTML = `
+            <!-- COBRA GD-272 LF II SIDE VIEW (image_9eebbe.jpg / image_9eeba1.jpg) -->
+            <rect x="8" y="45" width="198" height="3.5" rx="2" fill="rgba(0,0,0,0.34)"/>
+            ${beam}
+            <!-- Mid-roof white AC unit + rear vent pod (image_9eeb20.png) -->
+            <path d="M98 11 L104 6.2 L156 6.2 L162 11 Z" fill="#F4F4F2" stroke="#A6ACB2" stroke-width="0.7"/>
+            <path d="M26 11 L29 7.8 L41 7.8 L44 11 Z" fill="#F4F4F2" stroke="#A6ACB2" stroke-width="0.7"/>
+            <rect x="10" y="10.5" width="196" height="33.5" rx="3" fill="#F5C922" stroke="#1E1A17" stroke-width="1.2"/>
+            <!-- Thin white upper wrap -->
+            <rect x="10" y="10.5" width="196" height="2" rx="1" fill="#F4F4F2"/>
+            <!-- Flush panoramic black glass band -->
+            <rect x="12" y="12.2" width="193" height="16.8" fill="#171B20"/>
+            <line x1="40" y1="12.5" x2="40" y2="29" stroke="#0C0E11" stroke-width="1.4"/>
+            <line x1="74" y1="12.5" x2="74" y2="29" stroke="#0C0E11" stroke-width="1.5"/>
+            <line x1="108" y1="12.5" x2="108" y2="29" stroke="#0C0E11" stroke-width="1.5"/>
+            <line x1="142" y1="12.5" x2="142" y2="29" stroke="#0C0E11" stroke-width="1.5"/>
+            <line x1="176" y1="12.5" x2="176" y2="29" stroke="#0C0E11" stroke-width="1.5"/>
+            <!-- Rear left vertical louver grille -->
+            <rect x="21" y="12.8" width="16" height="16.1" fill="#14161A"/>
+            ${louvers}
+            <rect x="181" y="13.2" width="18" height="3.8" rx="0.8" fill="#111"/>
+            <text x="190" y="16.1" font-size="3.1" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            ${dama}
+            <!-- A-367 front door code & IBB | IETT | ÖHO -->
+            <text x="193" y="37.2" font-size="3.4" font-weight="900" fill="#1E2A4A" text-anchor="middle">A-367</text>
+            <circle cx="114" cy="38.2" r="2.1" fill="#1E4B8A"/>
+            <circle cx="121" cy="38.2" r="2.1" fill="#C42B27"/>
+            <text x="131" y="39.4" font-size="3.1" font-weight="900" fill="#1A1A1A" text-anchor="middle">ÖHO</text>
+            <!-- Tall iconic yellow side mirror -->
+            <rect x="200" y="14.5" width="3.2" height="7" rx="0.8" fill="#F5C922" stroke="#1E1A17" stroke-width="0.6"/>
+            <!-- Wheels -->
+            <circle cx="52" cy="43.5" r="7" fill="#1A1A1A" stroke="#363636" stroke-width="1"/>
+            <circle cx="52" cy="43.5" r="3.4" fill="#B8BEC4"/>
+            <circle cx="52" cy="43.5" r="1.3" fill="#2A2C30"/>
+            <circle cx="158" cy="43.5" r="7" fill="#1A1A1A" stroke="#363636" stroke-width="1"/>
+            <circle cx="158" cy="43.5" r="3.4" fill="#B8BEC4"/>
+            <circle cx="158" cy="43.5" r="1.3" fill="#2A2C30"/>
+
+            <!-- COBRA FRONT VIEW (image_9ef31e.jpg / image_9eebf8.jpg) -->
+            <g transform="translate(28, 54)">
+              <text x="27" y="4.5" font-size="4.6" font-weight="800" fill="rgba(255,240,200,0.68)" text-anchor="middle">ÖN</text>
+              <rect x="2" y="7" width="50" height="47" rx="4.5" fill="#181C21" stroke="#1E1A17" stroke-width="1.2"/>
+              <rect x="4" y="9" width="46" height="24" rx="2" fill="#1E262E"/>
+              <rect x="8" y="10.2" width="38" height="5.2" rx="1" fill="#0F0F10"/>
+              <text x="27" y="14.4" font-size="4.4" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+              <!-- Silver GÜLERYÜZ trim strip -->
+              <rect x="8" y="31.5" width="38" height="3" rx="0.8" fill="#D7DCE0"/>
+              <text x="27" y="33.8" font-size="2.3" font-weight="900" fill="#2A2E33" text-anchor="middle">GÜLERYÜZ</text>
+              <!-- Yellow front mask -->
+              <path d="M2 34 L52 34 L52 49 Q52 54 47 54 L7 54 Q2 54 2 49 Z" fill="#F5C922" stroke="#1E1A17" stroke-width="1"/>
+              <!-- Sharp angular V-shaped black headlight pods + DRL dots -->
+              <polygon points="3.5,37 16,40 15.5,43.5 3.5,42.5" fill="#171A1D"/>
+              <circle cx="6.5" cy="40" r="1.1" fill="${frontGlow}"/><circle cx="11" cy="41.2" r="1.1" fill="${frontGlow}"/>
+              <polygon points="50.5,37 38,40 38.5,43.5 50.5,42.5" fill="#171A1D"/>
+              <circle cx="47.5" cy="40" r="1.1" fill="${frontGlow}"/><circle cx="43" cy="41.2" r="1.1" fill="${frontGlow}"/>
+              <!-- DRL dot row -->
+              <line x1="6" y1="45" x2="14" y2="45.6" stroke="#FFFFFF" stroke-width="0.9" stroke-dasharray="1.2,1"/>
+              <line x1="48" y1="45" x2="40" y2="45.6" stroke="#FFFFFF" stroke-width="0.9" stroke-dasharray="1.2,1"/>
+              <!-- Güleryüz oval emblem + İBB/İETT/ÖHO + A-367 -->
+              <ellipse cx="27" cy="39.2" rx="3.8" ry="2.1" fill="#C42B27" stroke="#E4E7EA" stroke-width="0.7"/>
+              <circle cx="21" cy="43.5" r="1.5" fill="#1E4B8A"/>
+              <circle cx="26" cy="43.5" r="1.5" fill="#C42B27"/>
+              <text x="33" y="44.5" font-size="2.6" font-weight="900" fill="#1A1A1A" text-anchor="middle">ÖHO</text>
+              <text x="44.5" y="37.2" font-size="2.8" font-weight="900" fill="#1E2A4A" text-anchor="middle">A-367</text>
+              <!-- Fog lamps -->
+              <circle cx="7.5" cy="49.5" r="1.4" fill="#2A2D30" stroke="#7A7D80" stroke-width="0.5"/>
+              <circle cx="46.5" cy="49.5" r="1.4" fill="#2A2D30" stroke="#7A7D80" stroke-width="0.5"/>
+              <!-- Realistic TR Plate 34 HO 1366 -->
+              <rect x="15.5" y="47.6" width="23" height="5" rx="0.7" fill="#FFFFFF" stroke="#181818" stroke-width="0.6"/>
+              <rect x="15.5" y="47.6" width="3.2" height="5" rx="0.4" fill="#0B4EA2"/>
+              <text x="17.1" y="51.6" font-size="1.9" font-weight="900" fill="#FFFFFF" text-anchor="middle">TR</text>
+              <text x="28.6" y="51.2" font-size="2.95" font-weight="900" fill="#111111" text-anchor="middle">34 HO 1366</text>
+              <!-- Iconic yellow tall Cobra mirrors -->
+              <rect x="-2.2" y="13" width="3.6" height="9" rx="1" fill="#F5C922" stroke="#1E1A17" stroke-width="0.6"/>
+              <rect x="52.6" y="13" width="3.6" height="9" rx="1" fill="#F5C922" stroke="#1E1A17" stroke-width="0.6"/>
+            </g>
+
+            <!-- COBRA REAR VIEW (image_9eeb20.png / image_9eeba1.jpg) -->
+            <g transform="translate(136, 54)">
+              <text x="27" y="4.5" font-size="4.6" font-weight="800" fill="rgba(255,240,200,0.68)" text-anchor="middle">ARKA</text>
+              <rect x="2" y="7" width="50" height="47" rx="4.5" fill="#F4F4F2" stroke="#1E1A17" stroke-width="1.2"/>
+              <rect x="5.5" y="10" width="43" height="22.5" rx="1.5" fill="#16191D"/>
+              <!-- Tall left rear cooling louver grille (signature Cobra detail!) -->
+              <rect x="6.8" y="11.2" width="11" height="20" fill="#2A2E33"/>
+              <line x1="7.5" y1="14" x2="17" y2="14" stroke="#50555B" stroke-width="0.7"/>
+              <line x1="7.5" y1="17" x2="17" y2="17" stroke="#50555B" stroke-width="0.7"/>
+              <line x1="7.5" y1="20" x2="17" y2="20" stroke="#50555B" stroke-width="0.7"/>
+              <line x1="7.5" y1="23" x2="17" y2="23" stroke="#50555B" stroke-width="0.7"/>
+              <line x1="7.5" y1="26" x2="17" y2="26" stroke="#50555B" stroke-width="0.7"/>
+              <line x1="7.5" y1="29" x2="17" y2="29" stroke="#50555B" stroke-width="0.7"/>
+              <text x="33" y="15.2" font-size="4.2" font-weight="900" fill="#FF9F1C" text-anchor="middle">36</text>
+              <text x="27" y="34.2" font-size="2.3" font-weight="900" fill="#2A2E33" text-anchor="middle">GÜLERYÜZ</text>
+              <rect x="2" y="33.5" width="50" height="20.5" rx="2.5" fill="#F5C922" stroke="#1E1A17" stroke-width="1"/>
+              <ellipse cx="27" cy="39.2" rx="3.4" ry="1.8" fill="#C42B27" stroke="#E4E7EA" stroke-width="0.6"/>
+              <text x="41.5" y="37" font-size="2.8" font-weight="900" fill="#1E2A4A" text-anchor="middle">A-367</text>
+              <!-- Stacked round vertical taillights -->
+              <circle cx="5.2" cy="36.5" r="1.4" fill="${rearGlow}"/><circle cx="5.2" cy="40" r="1.4" fill="#FFB020"/><circle cx="5.2" cy="43.5" r="1.4" fill="${rearGlow}"/>
+              <circle cx="48.8" cy="36.5" r="1.4" fill="${rearGlow}"/><circle cx="48.8" cy="40" r="1.4" fill="#FFB020"/><circle cx="48.8" cy="43.5" r="1.4" fill="${rearGlow}"/>
+              <line x1="2" y1="45.8" x2="52" y2="45.8" stroke="#B89412" stroke-width="0.8"/>
+              <!-- Realistic TR Plate 34 HO 1366 -->
+              <rect x="15.5" y="47.4" width="23" height="5" rx="0.7" fill="#FFFFFF" stroke="#181818" stroke-width="0.6"/>
+              <rect x="15.5" y="47.4" width="3.2" height="5" rx="0.4" fill="#0B4EA2"/>
+              <text x="17.1" y="51.4" font-size="1.9" font-weight="900" fill="#FFFFFF" text-anchor="middle">TR</text>
+              <text x="28.6" y="51" font-size="2.95" font-weight="900" fill="#111111" text-anchor="middle">34 HO 1366</text>
             </g>
           `;
         } else {
@@ -1590,15 +1764,92 @@
         if (busSpecCard.classList.contains('open')) renderBusSpecCard();
       }
 
+      function miniFrontSvg(b) {
+        if (b.id === 'new_conecto') {
+          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="32" height="33" rx="4" fill="#F7F7F5" stroke="#181818" stroke-width="1"/>
+            <rect x="6" y="5" width="28" height="15" rx="2" fill="#161C22"/>
+            <rect x="10" y="6.5" width="20" height="3.2" rx="0.6" fill="#0F0F10"/>
+            <text x="20" y="9.1" font-size="2.8" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            <path d="M4 20 L36 20 L36 33 Q36 36 33 36 L7 36 Q4 36 4 33 Z" fill="#F5CA22"/>
+            <polygon points="10,23 30,23 28,28 12,28" fill="#17191C"/>
+            <circle cx="20" cy="25.5" r="2.2" fill="#121417" stroke="#E0E4E8" stroke-width="0.7"/>
+            <path d="M5 23 L8.5 23.8 L9.5 29 L5.5 28.5 Z" fill="#15171A"/>
+            <path d="M35 23 L31.5 23.8 L30.5 29 L34.5 28.5 Z" fill="#15171A"/>
+            <rect x="13" y="31" width="14" height="3.2" rx="0.5" fill="#FFF" stroke="#181818" stroke-width="0.5"/>
+            <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
+          </svg>`;
+        }
+        if (b.id === 'conecto') {
+          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="32" height="33" rx="4" fill="#F4F4F0" stroke="#181818" stroke-width="1"/>
+            <rect x="6" y="5" width="28" height="15" rx="2" fill="#1A2026"/>
+            <rect x="10" y="6.5" width="20" height="3.2" rx="0.6" fill="#111"/>
+            <text x="20" y="9.1" font-size="2.8" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            <path d="M4 20 L36 20 L36 33 Q36 36 33 36 L7 36 Q4 36 4 33 Z" fill="#F4CA26"/>
+            <circle cx="20" cy="26.2" r="2.6" fill="#16181A" stroke="#DCE0E4" stroke-width="0.8"/>
+            <polygon points="5,25 12,26 11,28.5 5,28" fill="#8C9298"/>
+            <polygon points="35,25 28,26 29,28.5 35,28" fill="#8C9298"/>
+            <rect x="13" y="31" width="14" height="3.2" rx="0.5" fill="#FFF" stroke="#181818" stroke-width="0.5"/>
+            <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
+          </svg>`;
+        }
+        if (b.id === 'cobra') {
+          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="32" height="33" rx="3.5" fill="#181C21" stroke="#181818" stroke-width="1"/>
+            <rect x="6" y="5" width="28" height="15" rx="1.5" fill="#1E262E"/>
+            <rect x="10" y="6.5" width="20" height="3.2" rx="0.6" fill="#0F0F10"/>
+            <text x="20" y="9.1" font-size="2.8" font-weight="900" fill="#FFB020" text-anchor="middle">36</text>
+            <rect x="8" y="19" width="24" height="2" rx="0.4" fill="#D7DCE0"/>
+            <path d="M4 21 L36 21 L36 33 Q36 36 33 36 L7 36 Q4 36 4 33 Z" fill="#F5C922"/>
+            <polygon points="5,23 13.5,25 13,27.6 5,26.8" fill="#171A1D"/>
+            <polygon points="35,23 26.5,25 27,27.6 35,26.8" fill="#171A1D"/>
+            <ellipse cx="20" cy="24.8" rx="2.8" ry="1.5" fill="#C42B27" stroke="#E4E7EA" stroke-width="0.6"/>
+            <rect x="13" y="31" width="14" height="3.2" rx="0.5" fill="#FFF" stroke="#181818" stroke-width="0.5"/>
+            <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
+          </svg>`;
+        }
+        return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect x="5" y="4" width="30" height="32" rx="4" fill="${b.body}" stroke="#181818" stroke-width="1"/>
+          <rect x="7" y="6" width="26" height="14" rx="2" fill="#252A30"/>
+          <rect x="11" y="7.5" width="18" height="3" rx="0.6" fill="#111"/>
+          <text x="20" y="9.9" font-size="2.6" font-weight="900" fill="#F5C518" text-anchor="middle">36</text>
+          <rect x="8" y="25" width="5" height="2.6" rx="0.6" fill="#E8ECEF"/>
+          <rect x="27" y="25" width="5" height="2.6" rx="0.6" fill="#E8ECEF"/>
+          <rect x="14" y="30.5" width="12" height="3" rx="0.5" fill="#222"/>
+        </svg>`;
+      }
       function buildFleetList() {
         fleetListEl.innerHTML = '';
-        FLEET.forEach(b => {
-          const btn = document.createElement('button'); btn.type = 'button';
-          btn.className = 'fleet-item' + (b.id === state.busId ? ' selected' : '');
-          btn.innerHTML = `<div class="fleet-item-main"><div class="fleet-item-name">${b.name}</div><div class="fleet-item-spec">${b.len.toFixed(2).replace('.', ',')} m · ${b.eng} · ${b.note}</div></div><span class="fleet-swatch" style="background:${b.body};"></span>`;
-          btn.addEventListener('click', () => { state.busId = b.id; buildFleetList(); renderBusSideCard(); showToast(`${b.name} seçildi`); });
-          fleetListEl.appendChild(btn);
-        });
+        const ranked = FLEET.filter(b => b.detailed).sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        const others = FLEET.filter(b => !b.detailed);
+        if (ranked.length) {
+          const lbl = document.createElement('div');
+          lbl.className = 'fleet-sec-lbl';
+          lbl.textContent = '★ Karşılaştırmalı Sıralama (Detaylandırılan Araçlar)';
+          fleetListEl.appendChild(lbl);
+          ranked.forEach((b, idx) => {
+            const btn = document.createElement('button'); btn.type = 'button';
+            btn.className = 'fleet-item' + (b.id === state.busId ? ' selected' : '');
+            const stars = '★'.repeat(Math.round(b.rating)) + '☆'.repeat(5 - Math.round(b.rating));
+            btn.innerHTML = `${miniFrontSvg(b)}<div class="fleet-item-main"><div class="fleet-item-name"><span class="fleet-rank">#${idx + 1}</span>${b.name}</div><div class="fleet-item-spec">${b.doorNo} · ${b.plate} · ${b.year} · ${b.capacity.split(' ')[0]} yolcu</div><div class="fleet-item-spec" style="color:rgba(245,197,24,0.78);">${b.ratingNote}</div></div><div class="fleet-rating"><span class="fleet-stars">${stars}</span><span class="fleet-score">${b.rating.toFixed(1).replace('.', ',')}/5</span></div>`;
+            btn.addEventListener('click', () => { state.busId = b.id; buildFleetList(); renderBusSideCard(); showToast(`${b.name} (${b.doorNo}) seçildi`); });
+            fleetListEl.appendChild(btn);
+          });
+        }
+        if (others.length) {
+          const lbl2 = document.createElement('div');
+          lbl2.className = 'fleet-sec-lbl';
+          lbl2.textContent = 'Diğer 36 Hattı Araçları';
+          fleetListEl.appendChild(lbl2);
+          others.forEach(b => {
+            const btn = document.createElement('button'); btn.type = 'button';
+            btn.className = 'fleet-item' + (b.id === state.busId ? ' selected' : '');
+            btn.innerHTML = `${miniFrontSvg(b)}<div class="fleet-item-main"><div class="fleet-item-name">${b.name}</div><div class="fleet-item-spec">${b.len.toFixed(2).replace('.', ',')} m · ${b.eng} · ${b.note}</div></div><span class="fleet-swatch" style="background:${b.body};"></span>`;
+            btn.addEventListener('click', () => { state.busId = b.id; buildFleetList(); renderBusSideCard(); showToast(`${b.name} seçildi`); });
+            fleetListEl.appendChild(btn);
+          });
+        }
       }
 
       function applyEngineUI() {
@@ -1869,7 +2120,11 @@
         else if (e.code === 'ArrowDown' || e.code === 'KeyS') { state.brake = false; btnBrake.classList.remove('pressed'); }
         else if (e.code === 'KeyH') { btnHorn.classList.remove('pressed'); stopBusHorn(); }
       });
-      window.addEventListener('wheel', (e) => { state.userZoom = Math.max(1.2, Math.min(8.5, state.userZoom * (e.deltaY > 0 ? 0.9 : 1.1))); }, { passive: true });
+      window.addEventListener('wheel', (e) => {
+        if (!garageOverlay.classList.contains('hidden') || !startOverlay.classList.contains('hidden') || !finishOverlay.classList.contains('hidden')) return;
+        if (e.target.closest('.fleet-list, .route-drawer, .bus-spec-card, .anons-panel, .modal')) return;
+        state.userZoom = Math.max(1.2, Math.min(8.5, state.userZoom * (e.deltaY > 0 ? 0.9 : 1.1)));
+      }, { passive: true });
       zoomInBtn.addEventListener('click', () => { state.userZoom = Math.min(8.5, state.userZoom * 1.25); });
       zoomOutBtn.addEventListener('click', () => { state.userZoom = Math.max(1.2, state.userZoom * 0.8); });
       pickReal.addEventListener('click', () => { state.mode = 'realistic'; applyModeUI(); });
@@ -2566,6 +2821,26 @@
           ctx.fillStyle = rBrakeOn ? '#FF453A' : '#8E2822';
           ctx.beginPath(); ctx.arc(-bus.len * 0.48, -bus.wid * 0.33, 0.14, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.arc(-bus.len * 0.48, bus.wid * 0.33, 0.14, 0, Math.PI * 2); ctx.fill();
+        } else if (bus.id === 'cobra') {
+          ctx.fillStyle = '#F5C922'; drawRR(-bus.len / 2, -bus.wid / 2, bus.len, bus.wid, 0.50); ctx.fill();
+          ctx.strokeStyle = '#1E1A17'; ctx.lineWidth = 0.08; ctx.stroke();
+          ctx.fillStyle = '#171B20'; drawRR(-bus.len * 0.47, -bus.wid * 0.485, bus.len * 0.94, bus.wid * 0.97, 0.32); ctx.fill();
+          for (let dx = -bus.len * 0.45; dx < bus.len * 0.44; dx += 0.48) {
+            ctx.fillStyle = (Math.floor((dx + 10) / 0.48) % 2 === 0) ? '#FFFFFF' : '#F5C922';
+            ctx.fillRect(dx, -bus.wid * 0.495, 0.44, 0.12);
+            ctx.fillRect(dx, bus.wid * 0.495 - 0.12, 0.44, 0.12);
+          }
+          ctx.fillStyle = '#F4F4F2'; drawRR(-bus.len * 0.48, -bus.wid * 0.43, bus.len * 0.96, bus.wid * 0.86, 0.38); ctx.fill();
+          ctx.strokeStyle = '#C9CDD0'; ctx.lineWidth = 0.08; ctx.stroke();
+          // Black front windshield edge + amber 36 sign
+          ctx.fillStyle = '#171C22'; drawRR(bus.len * 0.415, -bus.wid * 0.42, 0.80, bus.wid * 0.84, 0.16); ctx.fill();
+          ctx.fillStyle = '#FFB020'; ctx.fillRect(bus.len * 0.44, -0.45, 0.11, 0.90);
+          // Mid-roof white AC unit (image_9eeb20.png)
+          ctx.fillStyle = '#ECECE9'; ctx.strokeStyle = '#BCC1C6'; ctx.lineWidth = 0.07;
+          drawRR(-bus.len * 0.14, -bus.wid * 0.31, 3.35, bus.wid * 0.62, 0.35); ctx.fill(); ctx.stroke();
+          // Small round rear vent pod + left cooling louver strip
+          ctx.fillStyle = '#EAEAE7'; ctx.beginPath(); ctx.arc(-bus.len * 0.39, -0.35, 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#14161A'; ctx.fillRect(-bus.len * 0.42, -bus.wid * 0.488, 1.15, 0.14);
         } else {
           ctx.fillStyle = bus.body; drawRR(-bus.len / 2, -bus.wid / 2, bus.len, bus.wid, 0.65); ctx.fill();
           ctx.fillStyle = bus.roof; drawRR(-bus.len * 0.4, -bus.wid * 0.38, bus.len * 0.76, bus.wid * 0.76, 0.4); ctx.fill();
