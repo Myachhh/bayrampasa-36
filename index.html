@@ -241,6 +241,7 @@
       <button class="pill-btn engine-off" id="engineBtn" type="button" title="Motoru çalıştır / durdur (C)">Kontak: Kapalı</button>
       <button class="pill-btn" id="modeBtn" type="button">Mod: Gerçekçi</button>
       <button class="pill-btn" id="rainBtn" type="button">Hava: Açık</button>
+      <button class="pill-btn" id="trafficBtn" type="button" title="Trafik yoğunluğunu değiştir">Trafik: Orta</button>
       <div class="time-box" title="Günün saati">
         <span id="timeLabel">08:00</span>
         <input id="timeSlider" type="range" min="0" max="1439" value="480" aria-label="Günün saati" />
@@ -442,21 +443,42 @@
         return 'red';
       }
 
-      // ---------- Lightweight Oncoming Traffic (left lane) ----------
-      const CAR_COLORS = ['#E8DFCE', '#C9B79C', '#9E6B55', '#5C7080', '#D9C4A3', '#8B9A8C', '#B87A56'];
+      // ---------- Scalable Traffic (Oncoming left lane + Same-lane ahead) ----------
+      const CAR_COLORS = ['#E8DFCE', '#C9B79C', '#9E6B55', '#5C7080', '#D9C4A3', '#8B9A8C', '#B87A56', '#7A6858', '#A6B1BA'];
+      const TRAFFIC_LEVELS = {
+        low:  { label: 'Trafik: Az',    onc: 10, same: 5 },
+        mid:  { label: 'Trafik: Orta',  onc: 20, same: 9 },
+        high: { label: 'Trafik: Yoğun', onc: 30, same: 14 }
+      };
       const oncoming = [];
-      for (let i = 0; i < 14; i++) {
-        const isBus = (i === 3 || i === 10);
+      for (let i = 0; i < 30; i++) {
+        const isBus = (i % 9 === 3);
         oncoming.push({
           isBus,
-          dist: (i / 14) * totalLength + rand() * 180,
-          baseSpeed: isBus ? (8.5 + rand() * 2.5) : (10.0 + rand() * 4.5), // m/s
+          dist: (i / 30) * totalLength + rand() * 120,
+          baseSpeed: isBus ? (8.5 + rand() * 2.5) : (10.0 + rand() * 4.5),
           speed: isBus ? 9.5 : 12,
-          len: isBus ? 12.0 : (4.3 + rand() * 0.5),
+          braking: false,
+          len: isBus ? 12.0 : (4.2 + rand() * 0.55),
           wid: isBus ? 2.55 : 1.85,
           color: isBus ? '#F5C518' : CAR_COLORS[i % CAR_COLORS.length]
         });
       }
+      const sameLane = [];
+      for (let i = 0; i < 14; i++) {
+        const isBus = (i === 4 || i === 11);
+        sameLane.push({
+          isBus,
+          dist: ((stops[0].dist + 65) + (i / 14) * (totalLength - stops[0].dist - 120)) % (totalLength - 30),
+          baseSpeed: isBus ? (7.8 + rand() * 2.0) : (9.2 + rand() * 3.8),
+          speed: isBus ? 8.0 : 10.0,
+          braking: false,
+          len: isBus ? 12.0 : (4.2 + rand() * 0.5),
+          wid: isBus ? 2.55 : 1.85,
+          color: isBus ? '#F5C518' : CAR_COLORS[(i + 2) % CAR_COLORS.length]
+        });
+      }
+      const activePax = [];
 
       // ---------- Rain Streaks ----------
       const rainDrops = [];
@@ -509,15 +531,17 @@
       }
 
       // ---------- Audio Engine (with automatic audio/*.mp3 real-sound override!) ----------
-      const realAudio = { kontak: null, rolanti: null, kapiAc: null, kapiKapa: null, frenHava: null };
+      const realAudio = { kontak: null, rolanti: null, kapiAc: null, kapiKapa: null, frenHava: null, kartBip: null };
       let idleFade = 0, idleRate = 1.0, kontakStartedAt = 0, lastAirBrakeAt = 0, wasMovingForAirBrake = false;
+      let rolantiBuffer = null, rolantiSrc = null, rolantiGain = null, rolantiLoading = false;
       function tryLoadRealAudio() {
         const files = [
           ['kontak', 'audio/kontak.mp3'],
           ['rolanti', 'audio/rolanti.mp3'],
           ['kapiAc', 'audio/kapi_ac.mp3'],
           ['kapiKapa', 'audio/kapi_kapa.mp3'],
-          ['frenHava', 'audio/fren_hava.mp3']
+          ['frenHava', 'audio/fren_hava.mp3'],
+          ['kartBip', 'audio/kart_bip.mp3']
         ];
         files.forEach(([key, url]) => {
           const a = new Audio();
@@ -539,6 +563,69 @@
         lastAirBrakeAt = now;
         if (realAudio.frenHava) { realAudio.frenHava.currentTime = 0; realAudio.frenHava.play().catch(() => {}); }
         else if (audioCtx) { playNoiseBurst(0, 0.45, 2200, 0.8, 0.05); }
+      }
+      function playKartBip() {
+        if (muted) return;
+        if (realAudio.kartBip) {
+          const clone = realAudio.kartBip.cloneNode();
+          clone.volume = 0.65;
+          clone.playbackRate = 0.96 + rand() * 0.08;
+          clone.play().catch(() => {});
+          return;
+        }
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        const base = 1860 + (rand() - 0.5) * 90;
+        osc.frequency.setValueAtTime(base, now);
+        osc.frequency.setValueAtTime(base * 1.04, now + 0.055);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.075, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.145);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.16);
+      }
+      function ensureGaplessRolanti() {
+        if (!audioCtx || rolantiBuffer || rolantiLoading) return;
+        rolantiLoading = true;
+        fetch('audio/rolanti.mp3')
+          .then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('missing')))
+          .then(ab => audioCtx.decodeAudioData(ab))
+          .then(buf => {
+            const sr = buf.sampleRate;
+            const trimStart = Math.floor(sr * 0.04);
+            const trimEnd = Math.max(trimStart + sr, buf.length - Math.floor(sr * 0.05));
+            const rawLen = trimEnd - trimStart;
+            const xf = Math.min(Math.floor(sr * 0.55), Math.floor(rawLen * 0.18));
+            const outLen = rawLen - xf;
+            const out = audioCtx.createBuffer(1, outLen, sr);
+            const ch0 = buf.getChannelData(0);
+            const outD = out.getChannelData(0);
+            for (let i = 0; i < outLen; i++) outD[i] = ch0[trimStart + xf + i];
+            for (let i = 0; i < xf; i++) {
+              const t = i / xf;
+              outD[outLen - xf + i] = ch0[trimStart + rawLen - xf + i] * Math.cos(t * Math.PI * 0.5) + ch0[trimStart + i] * Math.sin(t * Math.PI * 0.5);
+            }
+            rolantiBuffer = out;
+            startGaplessRolantiIfNeeded();
+          })
+          .catch(() => { rolantiLoading = false; });
+      }
+      function startGaplessRolantiIfNeeded() {
+        if (!audioCtx || !rolantiBuffer || rolantiSrc) return;
+        rolantiGain = audioCtx.createGain();
+        rolantiGain.gain.value = 0;
+        rolantiSrc = audioCtx.createBufferSource();
+        rolantiSrc.buffer = rolantiBuffer;
+        rolantiSrc.loop = true;
+        rolantiSrc.playbackRate.value = idleRate || 0.92;
+        rolantiSrc.connect(rolantiGain);
+        rolantiGain.connect(audioCtx.destination);
+        rolantiSrc.start(0);
+        if (realAudio.rolanti) realAudio.rolanti.pause();
+        if (rolantiGain && audioCtx) rolantiGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.14);
       }
 
       let audioCtx = null, engOsc1 = null, engOsc2 = null, engSub = null, engGain = null, engFilter = null;
@@ -571,6 +658,7 @@
           rainGain = audioCtx.createGain(); rainGain.gain.value = 0;
           rSrc.connect(rLp); rLp.connect(rainGain); rainGain.connect(audioCtx.destination);
           rSrc.start();
+          ensureGaplessRolanti();
         } catch (e) { audioCtx = null; }
       }
 
@@ -645,16 +733,29 @@
       const smokePuffs = [];
       let smokeTimer = 0;
       function spawnExhaust(busPos, angle, bus, intensity) {
-        const ex = busPos.x + Math.cos(angle) * (-bus.len * 0.52) + Math.sin(angle) * (-bus.wid * 0.34);
-        const ey = busPos.y + Math.sin(angle) * (-bus.len * 0.52) - Math.cos(angle) * (-bus.wid * 0.34);
-        smokePuffs.push({ x: ex, y: ey, vx: -Math.cos(angle) * (2.6 + rand() * 3.0) + (rand() - 0.5) * 1.5, vy: -Math.sin(angle) * (2.6 + rand() * 3.0) + (rand() - 0.5) * 1.5, r: 0.7 + rand() * 0.5 * intensity, life: 0, maxLife: 0.8 + rand() * 0.45, alpha: 0.34 + 0.16 * intensity });
-        if (smokePuffs.length > 70) smokePuffs.shift();
+        const ex = busPos.x + Math.cos(angle) * (-bus.len * 0.51) + Math.sin(angle) * (-bus.wid * 0.34);
+        const ey = busPos.y + Math.sin(angle) * (-bus.len * 0.51) - Math.cos(angle) * (-bus.wid * 0.34);
+        const count = intensity > 0.75 ? 2 : 1;
+        for (let k = 0; k < count; k++) {
+          const spread = (rand() - 0.5) * 1.4;
+          const backSpd = 2.0 + rand() * 2.4 * (0.6 + intensity * 0.5);
+          smokePuffs.push({
+            x: ex + (rand() - 0.5) * 0.25, y: ey + (rand() - 0.5) * 0.25,
+            vx: -Math.cos(angle) * backSpd + spread * Math.sin(angle) + 0.35,
+            vy: -Math.sin(angle) * backSpd - spread * Math.cos(angle) - 0.25,
+            r: 0.55 + rand() * 0.45, life: 0, maxLife: 1.05 + rand() * 0.75,
+            alpha: (0.20 + 0.16 * intensity) * (0.75 + rand() * 0.4),
+            soot: intensity > 0.75 ? 0.55 : 0.25
+          });
+        }
+        if (smokePuffs.length > 110) smokePuffs.splice(0, smokePuffs.length - 110);
       }
 
       // ---------- State ----------
       const state = {
         started: false, finished: false, engineOn: false, rain: false,
-        busId: 'new_conecto', mode: 'realistic',
+        busId: 'new_conecto', mode: 'realistic', trafficLevel: 'mid',
+        busAngle: getLanePos(stops[0].dist, LANE_OFFSET).angle, steerAngle: 0,
         dist: stops[0].dist, speedMs: 0, prevDist: stops[0].dist,
         doorOpen: false, doorAnim: 0, pax: 0, totalPaxCarried: 0,
         currentStopIdx: 0, servedCount: 0, elapsed: 0, worldTime: 0,
@@ -675,7 +776,7 @@
       // ---------- DOM ----------
       const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
       const nextStopNameEl = document.getElementById('nextStopName'), nextStopMetaEl = document.getElementById('nextStopMeta');
-      const engineBtn = document.getElementById('engineBtn'), modeBtn = document.getElementById('modeBtn'), rainBtn = document.getElementById('rainBtn');
+      const engineBtn = document.getElementById('engineBtn'), modeBtn = document.getElementById('modeBtn'), rainBtn = document.getElementById('rainBtn'), trafficBtn = document.getElementById('trafficBtn');
       const timeLabelEl = document.getElementById('timeLabel'), timeSlider = document.getElementById('timeSlider');
       const zoomInBtn = document.getElementById('zoomInBtn'), zoomOutBtn = document.getElementById('zoomOutBtn');
       const camBtn = document.getElementById('camBtn'), muteBtn = document.getElementById('muteBtn');
@@ -744,7 +845,9 @@
           idleFade = 0;
           idleRate = 0.92;
           playStarter();
-          if (realAudio.rolanti && !muted) {
+          ensureGaplessRolanti();
+          if (rolantiBuffer) startGaplessRolantiIfNeeded();
+          else if (realAudio.rolanti && !muted) {
             realAudio.rolanti.volume = 0;
             realAudio.rolanti.playbackRate = 0.92;
             realAudio.rolanti.play().catch(() => {});
@@ -755,6 +858,7 @@
           state.engineOn = false; state.gas = false;
           if (realAudio.kontak) { realAudio.kontak.pause(); realAudio.kontak.currentTime = 0; }
           if (realAudio.rolanti) { realAudio.rolanti.pause(); realAudio.rolanti.volume = 0; }
+          if (rolantiGain && audioCtx) rolantiGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.14);
           idleFade = 0;
           playNoiseBurst(0.05, 0.28, 1200, 1.2, 0.04);
           showToast('Motor durduruldu');
@@ -802,9 +906,24 @@
             s.served = true; state.servedCount++;
             const alight = s.index === stops.length - 1 ? state.pax : Math.min(state.pax, Math.floor(rand() * 4));
             const board = s.index === stops.length - 1 ? 0 : s.waiting;
-            s.waiting = 0; state.pax = Math.max(0, state.pax - alight + board); state.totalPaxCarried += board;
-            if (s.index === stops.length - 1) { showToast(`Son durak: ${s.name} — Sefer tamam!`); setTimeout(finishTrip, 900); }
-            else { showToast(`${s.name}: ${board} bindi · ${alight} indi`); state.currentStopIdx = Math.min(stops.length - 1, s.index + 1); }
+            s.waiting = 0;
+            for (let k = 0; k < alight; k++) {
+              activePax.push({
+                kind: 'out', stop: s, delay: k * 0.42, t: 0, dur: 1.05, counted: false,
+                localX: -0.8 + (rand() - 0.5) * 0.7, localY: 3.8,
+                targetX: -2.2 + k * 0.9 + (rand() - 0.5) * 0.6, targetY: 8.6 + rand() * 1.4
+              });
+            }
+            for (let k = 0; k < board; k++) {
+              const cols = Math.min(board, 4);
+              activePax.push({
+                kind: 'in', stop: s, delay: 0.28 + k * 0.72, t: 0, dur: 1.15, beeped: false,
+                localX: -2.6 + (k % cols) * 1.6, localY: 8.2 + Math.floor(k / cols) * 1.5,
+                targetX: 3.4, targetY: 3.85
+              });
+            }
+            if (s.index < stops.length - 1) state.currentStopIdx = Math.min(stops.length - 1, s.index + 1);
+            if (s.index === stops.length - 1) setTimeout(finishTrip, Math.max(1200, alight * 450 + 900));
           }
         } else { state.doorOpen = false; playDoorClose(); }
         renderBusSideCard(); updateHud();
@@ -830,7 +949,9 @@
         state.gas = false; state.brake = false; smokePuffs.length = 0;
         stops.forEach((s, idx) => { s.served = false; s.waiting = idx === stops.length - 1 ? 0 : 2 + Math.floor(rand() * 6); });
         trafficLights.forEach(tl => { tl.violated = false; });
+        activePax.length = 0;
         const pos = getLanePos(state.dist, LANE_OFFSET);
+        state.busAngle = pos.angle; state.steerAngle = 0;
         state.camX = pos.x; state.camY = pos.y; state.camAngle = pos.angle;
         startOverlay.classList.add('hidden'); finishOverlay.classList.add('hidden');
         applyModeUI(); applyEngineUI(); renderBusSideCard(); initAudio();
@@ -857,6 +978,13 @@
         rainBtn.textContent = state.rain ? 'Hava: Yağmurlu' : 'Hava: Açık';
         rainBtn.classList.toggle('rain-on', state.rain);
         renderBusSideCard();
+      });
+      trafficBtn.addEventListener('click', () => {
+        const order = ['low', 'mid', 'high'];
+        const next = order[(order.indexOf(state.trafficLevel) + 1) % order.length];
+        state.trafficLevel = next;
+        trafficBtn.textContent = TRAFFIC_LEVELS[next].label;
+        showToast(`${TRAFFIC_LEVELS[next].label} (${TRAFFIC_LEVELS[next].onc} karşı · ${TRAFFIC_LEVELS[next].same} ön)`);
       });
       busCardBtn.addEventListener('click', () => { buildFleetList(); garageOverlay.classList.remove('hidden'); });
       closeGarageBtn.addEventListener('click', () => { garageOverlay.classList.add('hidden'); });
@@ -929,17 +1057,62 @@
       function update(dt) {
         state.worldTime += dt;
 
-        // Move oncoming traffic continuously (stops cleanly at red lights!)
-        for (const v of oncoming) {
+        const tCfg = TRAFFIC_LEVELS[state.trafficLevel];
+        for (let i = 0; i < tCfg.onc; i++) {
+          const v = oncoming[i];
           let blocked = false;
           for (const tl of trafficLights) {
             const ahead = v.dist - tl.dist;
             if (ahead > 4 && ahead < 16 && getLightState(tl, state.worldTime) === 'red') { blocked = true; break; }
           }
+          if (!blocked) {
+            for (let j = 0; j < tCfg.onc; j++) {
+              if (i === j) continue;
+              const o = oncoming[j];
+              const gap = v.dist - o.dist - (v.len + o.len) * 0.5;
+              if (gap > 0 && gap < 11) { blocked = true; break; }
+            }
+          }
           const targetSpd = blocked ? 0 : v.baseSpeed;
+          v.braking = blocked && v.speed > 0.6;
           v.speed += (targetSpd - v.speed) * Math.min(1, dt * 3.5);
           v.dist -= v.speed * dt;
           if (v.dist < 0) v.dist = totalLength - 5;
+        }
+        for (let i = 0; i < tCfg.same; i++) {
+          const v = sameLane[i];
+          let blocked = false;
+          for (const tl of trafficLights) {
+            const ahead = tl.dist - v.dist;
+            if (ahead > 3 && ahead < 15 && getLightState(tl, state.worldTime) === 'red') { blocked = true; break; }
+          }
+          if (!blocked) {
+            for (let j = 0; j < tCfg.same; j++) {
+              if (i === j) continue;
+              const o = sameLane[j];
+              const gap = o.dist - v.dist - (v.len + o.len) * 0.5;
+              if (gap > 0 && gap < 12) { blocked = true; break; }
+            }
+          }
+          const pGap = state.dist - v.dist - (v.len + currentBus().len) * 0.5;
+          if (pGap > 0 && pGap < 13) blocked = true;
+          const targetSpd = blocked ? 0 : v.baseSpeed;
+          v.braking = blocked && v.speed > 0.5;
+          v.speed += (targetSpd - v.speed) * Math.min(1, dt * 3.4);
+          v.dist += v.speed * dt;
+          if (v.dist > totalLength - 6) v.dist = Math.max(20, stops[0].dist - 120);
+        }
+        for (let i = activePax.length - 1; i >= 0; i--) {
+          const p = activePax[i];
+          if (p.delay > 0) { p.delay -= dt; continue; }
+          p.t += dt / p.dur;
+          if (p.kind === 'in' && p.t >= 0.92 && !p.beeped) {
+            p.beeped = true; state.pax++; state.totalPaxCarried++; playKartBip();
+          }
+          if (p.kind === 'out' && p.t >= 0.15 && !p.counted) {
+            p.counted = true; state.pax = Math.max(0, state.pax - 1);
+          }
+          if (p.t >= 1.0) activePax.splice(i, 1);
         }
 
         // Update rain streaks + soft rain/wiper audio
@@ -978,7 +1151,17 @@
         }
 
         state.prevDist = state.dist;
-        state.dist = Math.max(0, Math.min(totalLength - 8, state.dist + state.speedMs * dt));
+        let nextDist = Math.max(0, Math.min(totalLength - 8, state.dist + state.speedMs * dt));
+        const pLen = currentBus().len;
+        for (let i = 0; i < TRAFFIC_LEVELS[state.trafficLevel].same; i++) {
+          const v = sameLane[i];
+          const minGap = (pLen + v.len) * 0.5 + 3.2;
+          if (v.dist > state.dist && nextDist > v.dist - minGap) {
+            nextDist = Math.max(state.dist, v.dist - minGap);
+            state.speedMs = Math.min(state.speedMs, v.speed);
+          }
+        }
+        state.dist = nextDist;
         if ((state.dist <= 0.1 && state.speedMs < 0) || (state.dist >= totalLength - 8.2 && state.speedMs > 0)) state.speedMs = 0;
 
         // Check red light pass (warning only in realistic mode)
@@ -1000,10 +1183,21 @@
         }
 
         const busPos = getLanePos(state.dist, LANE_OFFSET);
+        const lookPos = getLanePos(Math.min(totalLength - 1, state.dist + (state.speedMs >= -0.2 ? 9.5 : -6.5)), LANE_OFFSET);
+        let diffA = busPos.angle - state.busAngle;
+        while (diffA > Math.PI) diffA -= Math.PI * 2;
+        while (diffA < -Math.PI) diffA += Math.PI * 2;
+        const turnRate = Math.min(1, dt * (2.6 + Math.min(5.5, Math.abs(state.speedMs) * 0.35)));
+        state.busAngle += diffA * turnRate;
+        let curveA = lookPos.angle - state.busAngle;
+        while (curveA > Math.PI) curveA -= Math.PI * 2;
+        while (curveA < -Math.PI) curveA += Math.PI * 2;
+        const targetSteer = Math.max(-0.55, Math.min(0.55, curveA * 1.65));
+        state.steerAngle += (targetSteer - state.steerAngle) * Math.min(1, dt * 6.5);
         if (state.engineOn) {
           const isAccel = !state.doorOpen && ((state.gas && state.speedMs >= -0.2) || (state.brake && state.speedMs < -0.2));
           smokeTimer -= dt;
-          if (smokeTimer <= 0) { spawnExhaust(busPos, busPos.angle, bus, isAccel ? 1.0 : 0.35); smokeTimer = isAccel ? (Math.abs(state.speedMs) < 5 ? 0.1 : 0.19) : 0.55; }
+          if (smokeTimer <= 0) { spawnExhaust(busPos, state.busAngle, bus, isAccel ? 1.0 : 0.35); smokeTimer = isAccel ? (Math.abs(state.speedMs) < 5 ? 0.1 : 0.19) : 0.55; }
         }
         for (let i = smokePuffs.length - 1; i >= 0; i--) {
           const p = smokePuffs[i]; p.life += dt;
@@ -1020,7 +1214,29 @@
         }
 
         // Smooth real-audio crossfade (kontak -> rolanti) + dynamic RPM pitch/volume
-        if (realAudio.rolanti) {
+        if (rolantiSrc && rolantiGain && audioCtx) {
+          if (muted || !state.engineOn) {
+            idleFade = Math.max(0, idleFade - dt * 4.5);
+            rolantiGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+          } else {
+            const sinceStart = (performance.now() - kontakStartedAt) / 1000;
+            const hasKontak = Boolean(realAudio.kontak);
+            let targetFade = 1.0;
+            if (hasKontak && sinceStart < 1.7) targetFade = 0.0;
+            else if (hasKontak && sinceStart < 3.5) targetFade = (sinceStart - 1.7) / 1.8;
+            idleFade += (targetFade - idleFade) * Math.min(1, dt * 4.0);
+            const sn = Math.min(1, Math.abs(state.speedMs) / cfg.maxFwdMs);
+            const gp = (sn * bus.shiftCount) % 1;
+            const isMoving = absKmh > 1.0;
+            const rpm = isMoving ? (0.22 + gp * 0.78) : 0.0;
+            const load = (state.gas && !state.doorOpen) ? 1.0 : (state.brake ? 0.55 : 0.35);
+            const targetRate = isMoving ? (0.96 + sn * 0.30 + rpm * 0.32 * load) : (state.gas ? 1.06 : 0.92);
+            idleRate += (targetRate - idleRate) * Math.min(1, dt * 5.2);
+            rolantiSrc.playbackRate.setTargetAtTime(Math.max(0.85, Math.min(1.65, idleRate)), audioCtx.currentTime, 0.05);
+            const targetVol = (0.38 + sn * 0.16 + rpm * 0.24 * load) * idleFade;
+            rolantiGain.gain.setTargetAtTime(Math.max(0, Math.min(0.88, targetVol)), audioCtx.currentTime, 0.06);
+          }
+        } else if (realAudio.rolanti) {
           if (muted || !state.engineOn) {
             idleFade = Math.max(0, idleFade - dt * 4.5);
             realAudio.rolanti.volume = Math.max(0, Math.min(1, idleFade * 0.42));
@@ -1046,7 +1262,7 @@
         }
 
         if (engOsc1 && engOsc2 && engSub && engGain && engFilter && audioCtx) {
-          if (muted || !state.engineOn || realAudio.rolanti) engGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+          if (muted || !state.engineOn || realAudio.rolanti || rolantiSrc) engGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
           else {
             const sn = Math.min(1, Math.abs(state.speedMs) / cfg.maxFwdMs);
             const gp = (sn * bus.shiftCount) % 1;
@@ -1180,11 +1396,9 @@
           ctx.restore();
         }
 
-        // Oncoming lane traffic (left lane, opposite direction)
-        for (const v of oncoming) {
-          const vp = getLanePos(v.dist, -LANE_OFFSET);
-          if (Math.hypot(vp.x - state.camX, vp.y - state.camY) > cullRadius + 20) continue;
-          ctx.save(); ctx.translate(vp.x, vp.y); ctx.rotate(vp.angle + Math.PI);
+        function drawTrafficVehicle(v, vp, rot, drawBrake) {
+          if (Math.hypot(vp.x - state.camX, vp.y - state.camY) > cullRadius + 22) return;
+          ctx.save(); ctx.translate(vp.x, vp.y); ctx.rotate(rot);
           if (pal.nightAlpha > 0.12) {
             const beam = ctx.createLinearGradient(v.len * 0.45, 0, v.isBus ? 28 : 18, 0);
             beam.addColorStop(0, `rgba(255, 240, 190, ${0.36 * pal.nightAlpha})`); beam.addColorStop(1, 'rgba(255, 240, 190, 0)');
@@ -1201,19 +1415,61 @@
           } else {
             drawRR(-v.len * 0.16, -v.wid * 0.36, v.len * 0.45, v.wid * 0.72, 0.28); ctx.fill();
           }
+          if (drawBrake) {
+            ctx.fillStyle = '#FF4D38';
+            ctx.fillRect(-v.len / 2 - 0.08, -v.wid * 0.38, 0.22, 0.45);
+            ctx.fillRect(-v.len / 2 - 0.08, v.wid * 0.38 - 0.45, 0.22, 0.45);
+          }
+          ctx.restore();
+        }
+        const activeOnc = TRAFFIC_LEVELS[state.trafficLevel].onc;
+        for (let i = 0; i < activeOnc; i++) {
+          const v = oncoming[i];
+          const vp = getLanePos(v.dist, -LANE_OFFSET);
+          drawTrafficVehicle(v, vp, vp.angle + Math.PI, v.braking);
+        }
+        const activeSame = TRAFFIC_LEVELS[state.trafficLevel].same;
+        for (let i = 0; i < activeSame; i++) {
+          const v = sameLane[i];
+          const vp = getLanePos(v.dist, LANE_OFFSET);
+          drawTrafficVehicle(v, vp, vp.angle, v.braking || v.speed < 0.4);
+        }
+        for (const p of activePax) {
+          if (p.delay > 0) continue;
+          const k = Math.max(0, Math.min(1, p.t));
+          const ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          const lx = p.localX + (p.targetX - p.localX) * ease;
+          const ly = p.localY + (p.targetY - p.localY) * ease;
+          const a = p.kind === 'out' ? Math.max(0, 1 - Math.max(0, k - 0.4) / 0.6) : Math.max(0, 1 - Math.max(0, k - 0.8) / 0.2);
+          ctx.save(); ctx.translate(p.stop.x, p.stop.y); ctx.rotate(p.stop.angle);
+          ctx.fillStyle = p.kind === 'in' ? `rgba(255, 248, 232, ${a.toFixed(2)})` : `rgba(246, 197, 25, ${a.toFixed(2)})`;
+          ctx.strokeStyle = `rgba(30, 26, 23, ${(a * 0.7).toFixed(2)})`; ctx.lineWidth = 0.16;
+          ctx.beginPath(); ctx.arc(lx, ly, 0.52, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.restore();
         }
 
-        // Exhaust smoke
         for (const p of smokePuffs) {
           const t = p.life / p.maxLife;
-          ctx.fillStyle = pal.nightAlpha > 0.4 ? `rgba(180, 190, 215, ${(1 - t) * p.alpha})` : `rgba(255, 248, 232, ${(1 - t) * p.alpha})`;
+          const a = (1 - t) * (1 - t * 0.45) * p.alpha;
+          if (a <= 0.01) continue;
+          const g = ctx.createRadialGradient(p.x, p.y, 0.05, p.x, p.y, p.r);
+          if (pal.nightAlpha > 0.4) {
+            g.addColorStop(0, `rgba(170, 182, 206, ${a.toFixed(3)})`);
+            g.addColorStop(0.55, `rgba(140, 152, 178, ${(a * 0.48).toFixed(3)})`);
+            g.addColorStop(1, 'rgba(140, 152, 178, 0)');
+          } else {
+            const dark = Math.round(238 - (1 - t) * 75 * (p.soot || 0.3));
+            g.addColorStop(0, `rgba(${dark}, ${dark - 6}, ${dark - 14}, ${a.toFixed(3)})`);
+            g.addColorStop(0.55, `rgba(220, 216, 206, ${(a * 0.45).toFixed(3)})`);
+            g.addColorStop(1, 'rgba(220, 216, 206, 0)');
+          }
+          ctx.fillStyle = g;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
 
         // Player bus on right lane
         const bp = getLanePos(state.dist, LANE_OFFSET);
-        ctx.save(); ctx.translate(bp.x, bp.y); ctx.rotate(bp.angle);
+        ctx.save(); ctx.translate(bp.x, bp.y); ctx.rotate(state.busAngle);
         if (pal.nightAlpha > 0.12 && state.engineOn) {
           const beam = ctx.createLinearGradient(bus.len * 0.45, 0, 38, 0);
           beam.addColorStop(0, `rgba(255, 232, 163, ${0.48 * pal.nightAlpha})`); beam.addColorStop(1, 'rgba(255, 232, 163, 0)');
@@ -1222,6 +1478,12 @@
           ctx.closePath(); ctx.fill();
         }
         ctx.fillStyle = 'rgba(0, 0, 0, 0.3)'; drawRR(-bus.len / 2 + 0.3, -bus.wid / 2 + 0.4, bus.len, bus.wid, 0.7); ctx.fill();
+        const wx = bus.len * 0.27;
+        [-bus.wid * 0.49, bus.wid * 0.49].forEach(wy => {
+          ctx.save(); ctx.translate(wx, wy); ctx.rotate(state.steerAngle);
+          ctx.fillStyle = '#1B1917'; drawRR(-0.62, -0.24, 1.24, 0.48, 0.14); ctx.fill();
+          ctx.restore();
+        });
         ctx.fillStyle = bus.body; drawRR(-bus.len / 2, -bus.wid / 2, bus.len, bus.wid, 0.65); ctx.fill();
         ctx.fillStyle = bus.roof; drawRR(-bus.len * 0.4, -bus.wid * 0.38, bus.len * 0.76, bus.wid * 0.76, 0.4); ctx.fill();
         ctx.fillStyle = bus.stripe; ctx.fillRect(-bus.len * 0.36, -bus.wid * 0.47, bus.len * 0.72, 0.22); ctx.fillRect(-bus.len * 0.36, bus.wid * 0.47 - 0.22, bus.len * 0.72, 0.22);
