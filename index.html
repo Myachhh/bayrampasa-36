@@ -140,6 +140,38 @@
     .speed-warn.show { opacity: 1; animation: warnPulse 0.75s infinite alternate ease-in-out; }
     @keyframes warnPulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.04); } }
 
+    .card-popup {
+      position: fixed; right: 14px; bottom: 96px; z-index: 28;
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 11px 8px 8px; border-radius: 14px;
+      background: rgba(20, 18, 16, 0.90); border: 1.5px solid rgba(255, 248, 232, 0.18);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42); backdrop-filter: blur(8px);
+      pointer-events: none; opacity: 0; transform: translateX(24px) scale(0.94);
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(.22,.8,.32,1);
+    }
+    .card-popup.show { opacity: 1; transform: translateX(0) scale(1); }
+    .card-popup.error { border-color: rgba(255, 69, 58, 0.72); }
+    .card-popup svg { width: 42px; height: 64px; flex-shrink: 0; border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.35); }
+    .cp-info { display: flex; flex-direction: column; gap: 2px; min-width: 82px; }
+    .cp-type { font-size: 12px; font-weight: 800; color: #FFF8EB; line-height: 1.15; }
+    .cp-price { font-size: 11px; font-weight: 800; color: #F5C518; font-variant-numeric: tabular-nums; }
+    .card-popup.error .cp-price { color: #FF6B63; }
+    .cp-sub { font-size: 9px; color: rgba(255, 248, 232, 0.62); }
+    .fare-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255, 248, 232, 0.12);
+      font-size: 9.5px; font-variant-numeric: tabular-nums; color: rgba(255, 248, 232, 0.85);
+    }
+    .fare-dots { display: flex; align-items: center; gap: 5px; }
+    .fd { display: inline-flex; align-items: center; gap: 2.5px; font-weight: 700; }
+    .fd i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .fare-rev { font-weight: 800; color: #F5C518; white-space: nowrap; }
+    .fare-abn { font-weight: 700; color: #56C2F0; margin-left: 4px; }
+    @media (max-width: 720px) {
+      .card-popup { right: 10px; bottom: 144px; padding: 6px 9px 6px 6px; }
+      .card-popup svg { width: 34px; height: 52px; }
+      .fare-strip { font-size: 8.8px; gap: 4px; }
+    }
     .toast {
       position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%) translateY(8px);
       padding: 7px 15px; border-radius: 999px; background: rgba(24, 20, 18, 0.88); color: #FFF8EB;
@@ -366,6 +398,7 @@
   </div>
 
   <div class="speed-warn" id="speedWarn">HIZ SINIRI AŞILDI · 50 km/s</div>
+  <div class="card-popup" id="cardPopup" aria-live="polite"></div>
   <div class="toast" id="toast"></div>
 
   <div class="hud-bottom">
@@ -383,6 +416,15 @@
         <div class="mini-stats">
           <span id="stopCounter">0/17 durak</span>
           <span id="paxCount">0 yolcu</span>
+        </div>
+        <div class="fare-strip" title="20 Temmuz 2026 İBB tarifesi: Sivil 46,20 ₺ · İndirimli 22,55 ₺ · Abonman 1 kredi · Ücretsiz 0 ₺">
+          <div class="fare-dots">
+            <span class="fd" title="Sivil (46,20 ₺)"><i style="background:#F14624;"></i><b id="cntSivil">0</b></span>
+            <span class="fd" title="İndirimli (22,55 ₺)"><i style="background:#00B5B8;"></i><b id="cntIndirimli">0</b></span>
+            <span class="fd" title="Abonman (1 kredi)"><i style="background:#2EAEE5;"></i><b id="cntAbonman">0</b></span>
+            <span class="fd" title="Ücretsiz (0,00 ₺)"><i style="background:#FDB813;"></i><b id="cntUcretsiz">0</b></span>
+          </div>
+          <span class="fare-rev"><span id="revTotal">0,00 ₺</span><span class="fare-abn" id="abnTotal"></span></span>
         </div>
       </div>
     </div>
@@ -456,6 +498,11 @@
         <div class="stat-box"><div class="num" id="statStops">17/17</div><div class="lbl">Hizmet Durak</div></div>
         <div class="stat-box"><div class="num" id="statPax">0</div><div class="lbl">Taşınan Yolcu</div></div>
         <div class="stat-box"><div class="num" id="statTime">00:00</div><div class="lbl">Süre</div></div>
+      </div>
+      <div class="modal-grid" style="margin-top:-8px;">
+        <div class="stat-box"><div class="num" id="statRev">0,00 ₺</div><div class="lbl">Toplam Hasılat</div></div>
+        <div class="stat-box"><div class="num" id="statAbn">0</div><div class="lbl">Abonman Basım</div></div>
+        <div class="stat-box"><div class="num" id="statFree">0</div><div class="lbl">Ücretsiz Basım</div></div>
       </div>
       <button class="start-btn" id="restartBtn" type="button">Yeni Sefer</button>
     </div>
@@ -702,36 +749,98 @@
         if (realAudio.frenHava) { realAudio.frenHava.currentTime = 0; realAudio.frenHava.play().catch(() => {}); }
         else if (audioCtx) { playNoiseBurst(0, 0.45, 2200, 0.8, 0.05); }
       }
+      // 20 Temmuz 2026 İBB Meclisi tarifesi (güncel)
+      const IST_CARDS = {
+        sivil:     { label: 'Sivil',           bg: '#F14624', lobe: '#C41E1C', fare: 46.20, sub: 'Tek geçiş',      priceTxt: '+46,20 ₺' },
+        indirimli: { label: 'İndirimli',       bg: '#00B5B8', lobe: '#007C82', fare: 22.55, sub: 'İndirimli kart', priceTxt: '+22,55 ₺' },
+        abonman:   { label: 'Abonman',         bg: '#2EAEE5', lobe: '#006BB6', fare: 0,     sub: 'Mavi kart',      priceTxt: '1 kredi'  },
+        ucretsiz:  { label: 'Ücretsiz',        bg: '#FDB813', lobe: '#F27B00', fare: 0,     sub: 'Ücretsiz kart',  priceTxt: '0,00 ₺'   },
+        yetersiz:  { label: 'Yetersiz Bakiye', bg: '#F14624', lobe: '#9F1818', fare: 0,     sub: 'Bakiye yok',     priceTxt: 'Reddedildi' }
+      };
+      const cardStats = { sivil: 0, indirimli: 0, abonman: 0, ucretsiz: 0, yetersiz: 0, revenue: 0 };
+      let cardPopupTimer = null;
+
+      function formatTL(val) {
+        return val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+      }
+      function istCardSvg(type) {
+        const c = IST_CARDS[type] || IST_CARDS.sivil;
+        return `<svg viewBox="0 0 84 128" xmlns="http://www.w3.org/2000/svg">
+          <rect width="84" height="128" rx="8" fill="${c.bg}"/>
+          <path d="M84 16 C40 0, 12 46, 84 116 Z" fill="${c.lobe}"/>
+          <g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.9">
+            <path d="M35 28 q3 4 0 8"/><path d="M39 26 q4 6 0 12"/><path d="M43 24 q5 8 0 16"/>
+          </g>
+          <text x="34" y="47" font-size="5.2" font-weight="800" fill="#FFFFFF" opacity="0.92" font-family="sans-serif">İSTANBUL'UN</text>
+          <text x="34" y="53" font-size="5.2" font-weight="800" fill="#FFFFFF" opacity="0.92" font-family="sans-serif">KARTI</text>
+          <text x="37" y="75" font-size="13.5" font-weight="900" fill="#FFFFFF" text-anchor="middle" font-family="sans-serif">istanbul</text>
+          <rect x="65" y="65" width="12" height="11" rx="2" fill="#FFFFFF" opacity="0.95"/>
+          <path d="M71 74 c-3.8-2.5-3.8-6.4-0.8-6.4 0.5 0 0.8 0.4 0.8 0.8 0-0.4 0.3-0.8 0.8-0.8 3 0 3 3.9-0.8 6.4z" fill="${c.bg}"/>
+          <text x="42" y="109" font-size="5.6" font-weight="700" fill="#FFFFFF" opacity="0.88" text-anchor="middle" font-family="monospace">6370 6000 0000 0000</text>
+        </svg>`;
+      }
+      function updateFareUI() {
+        const s = document.getElementById('cntSivil');
+        const i = document.getElementById('cntIndirimli');
+        const a = document.getElementById('cntAbonman');
+        const u = document.getElementById('cntUcretsiz');
+        const r = document.getElementById('revTotal');
+        const ab = document.getElementById('abnTotal');
+        if (s) s.textContent = String(cardStats.sivil);
+        if (i) i.textContent = String(cardStats.indirimli);
+        if (a) a.textContent = String(cardStats.abonman);
+        if (u) u.textContent = String(cardStats.ucretsiz);
+        if (r) r.textContent = formatTL(cardStats.revenue);
+        if (ab) ab.textContent = cardStats.abonman > 0 ? `· ${cardStats.abonman} abn` : '';
+      }
+      function showCardPopup(type) {
+        const el = document.getElementById('cardPopup');
+        if (!el) return;
+        const c = IST_CARDS[type] || IST_CARDS.sivil;
+        el.className = 'card-popup' + (type === 'yetersiz' ? ' error' : '');
+        el.innerHTML = `${istCardSvg(type)}<div class="cp-info"><span class="cp-type">${c.label}</span><span class="cp-price">${c.priceTxt}</span><span class="cp-sub">${c.sub}</span></div>`;
+        void el.offsetWidth;
+        el.classList.add('show');
+        clearTimeout(cardPopupTimer);
+        cardPopupTimer = setTimeout(() => { el.classList.remove('show'); }, 1550);
+      }
+
       function playKartBip() {
-        if (muted) return;
         // Nadir yetersiz bakiye (%4.5) + İstanbulkart kullanım ağırlıkları
         const r = rand();
-        let key = 'kartTam', label = 'Tam';
+        let key = 'kartTam', cardType = 'sivil';
         if (r < 0.045) {
-          key = 'kartYetersiz'; label = 'Yetersiz bakiye';
+          key = 'kartYetersiz'; cardType = 'yetersiz';
+        } else if (r < 0.425) { key = 'kartTam'; cardType = 'sivil'; }
+        else if (r < 0.645) { key = 'kartAylik'; cardType = 'abonman'; }
+        else if (r < 0.865) { key = 'kartIndirimli'; cardType = 'indirimli'; }
+        else { key = 'kartAktarma'; cardType = 'ucretsiz'; }
+
+        cardStats[cardType]++;
+        cardStats.revenue += IST_CARDS[cardType].fare;
+        updateFareUI();
+        showCardPopup(cardType);
+
+        if (muted) return cardType;
+        if (cardType === 'yetersiz') {
           if (realAudio.kartYetersiz) {
             const yc = realAudio.kartYetersiz.cloneNode(); yc.volume = 0.78; yc.play().catch(() => {});
-            showToast('Yetersiz bakiye!');
-            return label;
+            return cardType;
           }
-          showToast('Yetersiz bakiye!');
-        } else if (r < 0.445) { key = 'kartTam'; label = 'Tam'; }
-        else if (r < 0.695) { key = 'kartAylik'; label = 'Aylık'; }
-        else if (r < 0.885) { key = 'kartIndirimli'; label = 'İndirimli'; }
-        else { key = 'kartAktarma'; label = 'Aktarma'; }
+        }
         const aud = realAudio[key];
         if (aud) {
           const clone = aud.cloneNode();
           clone.volume = 0.72;
           clone.play().catch(() => {});
-          return label;
+          return cardType;
         }
-        if (!audioCtx) return label;
+        if (!audioCtx) return cardType;
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = 'sine';
-        const fMap = { kartTam: 1860, kartAylik: 1560, kartIndirimli: 2040, kartAktarma: 1700 };
+        const fMap = { kartTam: 1860, kartAylik: 1560, kartIndirimli: 2040, kartAktarma: 1700, kartYetersiz: 420 };
         const base = fMap[key];
         osc.frequency.setValueAtTime(base, now);
         if (key === 'kartIndirimli' || key === 'kartAktarma') osc.frequency.setValueAtTime(base * 1.12, now + 0.09);
@@ -740,7 +849,7 @@
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
         osc.connect(g); g.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.24);
-        return label;
+        return cardType;
       }
       let hornActive = false, hornOscs = [], hornMaster = null;
       function startBusHorn() {
@@ -1379,6 +1488,10 @@
         applyEngineUI(); speedWarnEl.classList.remove('show');
         statStops.textContent = `${state.servedCount}/${stops.length}`;
         statPax.textContent = String(state.totalPaxCarried);
+        const sRev = document.getElementById('statRev'), sAbn = document.getElementById('statAbn'), sFree = document.getElementById('statFree');
+        if (sRev) sRev.textContent = formatTL(cardStats.revenue);
+        if (sAbn) sAbn.textContent = String(cardStats.abonman);
+        if (sFree) sFree.textContent = String(cardStats.ucretsiz);
         statTime.textContent = formatDuration(state.elapsed);
         finishOverlay.classList.remove('hidden');
         if (engGain && audioCtx) engGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
@@ -1394,6 +1507,8 @@
         stops.forEach((s, idx) => { s.served = false; s.waiting = idx === stops.length - 1 ? 0 : 2 + Math.floor(rand() * 6); });
         trafficLights.forEach(tl => { tl.violated = false; });
         activePax.length = 0; cardTapQueue.length = 0; lastCardTapAt = -99; nextTapGap = 0.20;
+        cardStats.sivil = 0; cardStats.indirimli = 0; cardStats.abonman = 0; cardStats.ucretsiz = 0; cardStats.yetersiz = 0; cardStats.revenue = 0;
+        updateFareUI();
         const pos = getLanePos(state.dist, LANE_OFFSET);
         state.busAngle = pos.angle; state.steerAngle = 0;
         state.camX = pos.x; state.camY = pos.y; state.camAngle = pos.angle;
