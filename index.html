@@ -528,6 +528,10 @@
       <button type="button" class="set-toggle-btn on" id="collisionToggleBtn">Açık</button>
     </div>
     <div class="set-toggle-row">
+      <span>Serbest Kamera</span>
+      <button type="button" class="set-toggle-btn" id="freeCamToggleBtn">Kapalı</button>
+    </div>
+    <div class="set-toggle-row">
       <span>Direksiyon (Test)</span>
       <button type="button" class="set-toggle-btn" id="wheelToggleBtn">Kapalı</button>
     </div>
@@ -719,14 +723,14 @@
       // ---------- Active Line 36 Fleet ----------
       const FLEET = [
         {
-          id: 'akia_4_ev', name: 'Akia Ultra LF12 IV EV', len: 12.00, wid: 2.55,
+          id: 'akia_4_ev', accelMult: 1.32, maxKmh: 80, name: 'Akia Ultra LF12 IV EV', len: 12.27, wid: 2.54,
           eng: '240 kW Elektrikli · 0 Emisyon', body: '#B91C1C', roof: '#111827', stripe: '#0F1115',
           baseFreq: 48, shiftCount: 6, note: '2026 · A-4011 · 34 ROZ 832 · %100 Elektrik',
           fleetType: 'ÖHO', plate: '34 ROZ 832', doorNo: 'A-4011', year: 2026,
           operator: 'Özel Halk Otobüsü (32)',
           lineCount: '1 adet (A-4011)',
           busType: '12 m solo %100 elektrikli şehir içi otobüs (4. nesil)',
-          dims: '12.000 × 2.550 mm',
+          dims: '12.270 × 2.540 × 3.400 mm',
           engFull: 'Elektrikli Motor (Batarya: 350–445 kWh)',
           power: '240 kW (≈326 BG)',
           torque: 'Anlık yüksek elektrik torku',
@@ -745,7 +749,7 @@
           ]
         },
         {
-          id: 'procity_tr_32', name: 'BMC Procity TR', len: 12.09, wid: 2.55,
+          id: 'procity_tr_32', accelMult: 1.04, maxKmh: 83, name: 'BMC Procity TR', len: 12.09, wid: 2.55,
           eng: '209 kW · 1.100 Nm · Euro 6', body: '#F6CC24', roof: '#F7F7F5', stripe: '#181A1D',
           baseFreq: 45, shiftCount: 6, note: '2 adet · B-5229 / B-5245',
           fleetType: 'İETT', plate: '34 NL 8096', doorNo: 'B-5229', year: 'TR',
@@ -771,7 +775,7 @@
           ]
         },
         {
-          id: 'avancity_cng', name: 'Karsan BredaMenarinibus Avancity CNG', len: 11.96, wid: 2.55,
+          id: 'avancity_cng', accelMult: 0.92, maxKmh: 75, name: 'Karsan BredaMenarinibus Avancity CNG', len: 11.96, wid: 2.55,
           eng: '205 kW (279 BG) · CNG', body: '#F5C922', roof: '#F7F7F5', stripe: '#181A1D',
           baseFreq: 42, shiftCount: 6, note: '3 adet · K-1220 / K-1147 / K-1040',
           fleetType: 'İETT', plate: '34 TP 6632', doorNo: 'K-1220', year: 2013,
@@ -797,7 +801,7 @@
           ]
         },
         {
-          id: 'akia_3', name: 'Akia Ultra LF12 III', len: 12.00, wid: 2.55,
+          id: 'akia_3', accelMult: 1.05, maxKmh: 83, name: 'Akia Ultra LF12 III', len: 12.00, wid: 2.55,
           eng: '210 kW (≈286 BG) · Euro 6', body: '#F5C922', roof: '#F7F7F5', stripe: '#181A1D',
           baseFreq: 44, shiftCount: 6, note: '2 adet · A-3050 / A-3147',
           fleetType: 'ÖHO', plate: '34 KKB 883', doorNo: 'A-3050', year: '3. Nesil',
@@ -822,7 +826,7 @@
           ]
         },
         {
-          id: 'new_conecto', name: 'Mercedes-Benz New Conecto', len: 12.13, wid: 2.55,
+          id: 'new_conecto', accelMult: 1.1, maxKmh: 85, name: 'Mercedes-Benz New Conecto', len: 12.13, wid: 2.55,
           eng: 'OM 936 · 299 BG', body: '#F5CA22', roof: '#F7F7F5', stripe: '#181A1D',
           baseFreq: 44, shiftCount: 6, note: '2017 · ÖHO · 34 HO 1360',
           fleetType: 'ÖHO', plate: '34 HO 1360', doorNo: 'A-361', year: 2017,
@@ -842,7 +846,7 @@
           detailed: true
         },
         {
-          id: 'conecto', name: 'Mercedes-Benz Conecto', len: 11.95, wid: 2.55,
+          id: 'conecto', accelMult: 0.98, maxKmh: 80, name: 'Mercedes-Benz Conecto', len: 11.95, wid: 2.55,
           eng: 'OM 926 LA · 282 BG', body: '#F4CA26', roof: '#F4F4F0', stripe: '#1C1D20',
           baseFreq: 42, shiftCount: 5, note: '2015 · A-379 · 34 HO 1378',
           fleetType: 'ÖHO', plate: '34 HO 1378', doorNo: 'A-379', year: 2015,
@@ -861,7 +865,7 @@
           detailed: true
         },
         {
-          id: 'kent_lf', name: 'Otokar Kent LF', len: 12.00, wid: 2.54,
+          id: 'kent_lf', accelMult: 1.09, maxKmh: 85, name: 'Otokar Kent LF', len: 12.00, wid: 2.54,
           eng: 'Cummins · 220 kW', body: '#F6CC24', roof: '#F8F8F6', stripe: '#181A1D',
           baseFreq: 48, shiftCount: 6, note: '6 adet · 2016–2025 ÖHO',
           fleetType: 'ÖHO',
@@ -890,7 +894,7 @@
           detailed: true
         },
         {
-          id: 'procity', name: 'BMC Procity', len: 12.09, wid: 2.55,
+          id: 'procity', accelMult: 0.97, maxKmh: 80, name: 'BMC Procity', len: 12.09, wid: 2.55,
           eng: 'Cummins ISB 6.7 · 12 m', body: '#F6CC24', roof: '#F8F8F6', stripe: '#181A1D',
           baseFreq: 54, shiftCount: 6, note: '8 adet · 2013–2017 ÖHO',
           fleetType: 'ÖHO',
@@ -919,7 +923,7 @@
           detailed: true
         },
         {
-          id: 'procity_tr', name: 'BMC Procity TR+', len: 12.09, wid: 2.55,
+          id: 'procity_tr', accelMult: 1.04, maxKmh: 83, name: 'BMC Procity TR+', len: 12.09, wid: 2.55,
           eng: 'Cummins B6.7 E6E · 209 kW', body: '#F6CC24', roof: '#F8F8F6', stripe: '#181A1D',
           baseFreq: 55, shiftCount: 6, note: '2025 · A-363 · 34 HO 1362',
           fleetType: 'ÖHO', plate: '34 HO 1362', doorNo: 'A-363', year: 2025,
@@ -940,7 +944,7 @@
           detailed: true
         },
         {
-          id: 'akia', name: 'Akia Ultra LF12 I', len: 12.00, wid: 2.55,
+          id: 'akia', accelMult: 0.95, maxKmh: 78, name: 'Akia Ultra LF12 I', len: 12.00, wid: 2.55,
           eng: 'Solo Dizel · 12 m', body: '#F5C922', roof: '#F7F7F5', stripe: '#181A1D',
           baseFreq: 46, shiftCount: 6, note: '3 adet · A-376 / A-366 / A-374',
           fleetType: 'ÖHO', plate: '34 HO 1375', doorNo: 'A-376', year: 2015,
@@ -963,7 +967,7 @@
           ]
         },
         {
-          id: 'cobra', name: 'Güleryüz Cobra GD-272 LF II', len: 12.00, wid: 2.50,
+          id: 'cobra', accelMult: 0.94, maxKmh: 78, name: 'Güleryüz Cobra GD-272 LF II', len: 12.00, wid: 2.50,
           eng: '290 BG / 210-221 kW', body: '#F5C922', roof: '#F4F4F2', stripe: '#181A1D',
           baseFreq: 45, shiftCount: 6, note: '2014 · A-367 · 34 HO 1366',
           fleetType: 'ÖHO', plate: '34 HO 1366', doorNo: 'A-367', year: 2014,
@@ -982,7 +986,7 @@
           detailed: true
         },
         {
-          id: 'citiport', name: 'Isuzu Citiport', len: 12.03, wid: 2.55,
+          id: 'citiport', accelMult: 1.03, maxKmh: 82, name: 'Isuzu Citiport', len: 12.03, wid: 2.55,
           eng: 'Cummins ISB 6.7 · 289 BG', body: '#F6CC24', roof: '#F8F8F6', stripe: '#181A1D',
           baseFreq: 50, shiftCount: 6, note: '2022 · A-364 · 34 HO 1363',
           fleetType: 'ÖHO', plate: '34 HO 1363', doorNo: 'A-364', year: 2022,
@@ -1003,7 +1007,7 @@
           detailed: true
         },
         {
-          id: 'citiport_2', name: 'Isuzu Citiport II', len: 12.03, wid: 2.55,
+          id: 'citiport_2', accelMult: 1.12, maxKmh: 85, name: 'Isuzu Citiport II', len: 12.03, wid: 2.55,
           eng: 'Cummins B6.7 · 300 BG', body: '#F6CC24', roof: '#F8F8F6', stripe: '#181A1D',
           baseFreq: 52, shiftCount: 6, note: '2025 · A-382 · 34 HO 1381',
           fleetType: 'ÖHO', plate: '34 HO 1381', doorNo: 'A-382', year: 2025,
@@ -1583,8 +1587,47 @@
         osc.connect(g); g.connect(audioCtx.destination);
         osc.start(t0); osc.stop(t0 + dur + 0.02);
       }
+      
+      // ---- EV (Akia Ultra LF12 IV) synthetic audio ----
+      let evOsc = null, evGain = null;
+      function playEvReadyChime() {
+        if (!audioCtx || muted) return;
+        const now = audioCtx.currentTime;
+        [[587.33, 0.0], [880.0, 0.11]].forEach(([freq, delay]) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'sine'; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.0001, now + delay);
+          g.gain.exponentialRampToValueAtTime(0.05 * Math.max(0.2, volSettings.engine), now + delay + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.24);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now + delay); o.stop(now + delay + 0.26);
+        });
+      }
+      function updateEvInverter(speedKmh, on) {
+        if (!audioCtx || muted || !on || !currentBus().electric) {
+          if (evGain && audioCtx) evGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.07);
+          return;
+        }
+        if (!evOsc) {
+          evOsc = audioCtx.createOscillator();
+          evOsc.type = 'triangle';
+          const filt = audioCtx.createBiquadFilter();
+          filt.type = 'lowpass'; filt.frequency.value = 1100;
+          evGain = audioCtx.createGain();
+          evGain.gain.value = 0;
+          evOsc.connect(filt); filt.connect(evGain); evGain.connect(audioCtx.destination);
+          evOsc.start();
+        }
+        const t = Math.min(1, Math.max(0, Math.abs(speedKmh) / 50));
+        evOsc.frequency.setTargetAtTime(195 + t * 440, audioCtx.currentTime, 0.06);
+        const targetVol = Math.abs(speedKmh) > 0.4 ? Math.min(0.055, (0.010 + t * 0.036) * volSettings.engine) : 0;
+        evGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.08);
+      }
+
       function playStarter() {
         if (muted) return;
+        if (currentBus().electric) { playEvReadyChime(); return; }
         if (realAudio.kontak) { realAudio.kontak.currentTime = 0; realAudio.kontak.play().catch(() => {}); return; }
         for (let k = 0; k < 4; k++) { playThud(k * 0.14, 108 + k * 8, 44, 0.11, 0.075); playNoiseBurst(k * 0.14, 0.09, 280 + k * 40, 1.5, 0.045); }
         playThud(0.56, 130, 38, 0.28, 0.13);
@@ -1729,13 +1772,13 @@
             </div>
             <div class="bsc-grid">
               <div class="bsc-row"><span class="bsc-k">Operatör</span><span class="bsc-v">${b.operator}</span></div>
-              <div class="bsc-row"><span class="bsc-k">36 Hattında</span><span class="bsc-v" style="color:#F5C518;">${b.lineCount}</span></div>
+              <div class="bsc-row"><span class="bsc-k">${CUR_ROUTE.title} Hattında</span><span class="bsc-v" style="color:#F5C518;">${b.lineCount}</span></div>
               <div class="bsc-row"><span class="bsc-k">Araç Tipi</span><span class="bsc-v">${b.busType}</span></div>
               ${b.dims ? `<div class="bsc-row"><span class="bsc-k">Boyutlar</span><span class="bsc-v">${b.dims}</span></div>` : ''}
               <div class="bsc-row"><span class="bsc-k">Motor</span><span class="bsc-v">${b.engFull}</span></div>
               <div class="bsc-row"><span class="bsc-k">Güç</span><span class="bsc-v">${b.power}</span></div>
               ${b.torque ? `<div class="bsc-row"><span class="bsc-k">Tork</span><span class="bsc-v">${b.torque}</span></div>` : ''}
-              ${b.gearbox ? `<div class="bsc-row"><span class="bsc-k">Şanzıman</span><span class="bsc-v">${b.gearbox}</span></div>` : ''}
+              ${(b.gearbox || b.transmission) ? `<div class="bsc-row"><span class="bsc-k">Şanzıman</span><span class="bsc-v">${b.gearbox || b.transmission}</span></div>` : ''}
               ${b.emission ? `<div class="bsc-row"><span class="bsc-k">Emisyon</span><span class="bsc-v">${b.emission}</span></div>` : ''}
               <div class="bsc-row"><span class="bsc-k">Yakıt</span><span class="bsc-v">${b.fuel}</span></div>
               ${b.capacity ? `<div class="bsc-row"><span class="bsc-k">Kapasite</span><span class="bsc-v" style="color:#7AE2B3;">${b.capacity}</span></div>` : ''}
@@ -1793,88 +1836,105 @@
           } else if (b.id === 'akia_4_ev') {
           const u = activeBusUnit(b);
           busSideSvg.classList.add('conecto-tall');
-          busSideSvg.setAttribute('viewBox', '0 0 360 116');
+          busSideSvg.setAttribute('viewBox', '0 0 360 118');
           busSideSvg.innerHTML = `
-            <rect x="6" y="102" width="348" height="4" rx="2" fill="rgba(15,23,42,0.2)"/>
-            <path d="M18,90 L18,30 C24,14 58,10 112,10 L272,10 C316,10 338,18 344,36 L344,90 Z" fill="#0f1115" stroke="#090a0d" stroke-width="1.2"/>
-            <path d="M18,64 L344,64 L344,92 L18,92 Z" fill="#b91c1c"/>
-            <path d="M74,10 L248,10 C258,10 264,17 254,19 L68,19 C60,17 64,10 74,10 Z" fill="#1f242d"/>
-            <rect x="26" y="25" width="48" height="34" rx="2" fill="#1e293b"/>
-            <rect x="82" y="25" width="46" height="34" rx="2" fill="#1e293b"/>
-            <rect x="136" y="25" width="54" height="34" rx="2" fill="#1e293b"/>
-            <rect x="198" y="25" width="46" height="34" rx="2" fill="#1e293b"/>
-            <rect x="252" y="25" width="44" height="34" rx="2" fill="#1e293b"/>
-            <rect x="304" y="25" width="34" height="34" rx="2" fill="#1e293b"/>
-            <path d="M18,64 L344,64" stroke="#f8fafc" stroke-width="2" stroke-dasharray="5 5"/>
-            <rect x="44" y="25" width="22" height="65" rx="2" fill="rgba(9,13,18,0.6)" stroke="#dc2626" stroke-width="0.9"/>
-            <rect x="168" y="25" width="24" height="65" rx="2" fill="rgba(9,13,18,0.6)" stroke="#dc2626" stroke-width="0.9"/>
-            <rect x="296" y="25" width="22" height="65" rx="2" fill="rgba(9,13,18,0.6)" stroke="#dc2626" stroke-width="0.9"/>
-            <text x="116" y="77" font-size="6.4" font-weight="900" fill="#fef2f2" letter-spacing="0.4">ELECTRIC</text>
-            <text x="314" y="78" font-size="6.4" font-weight="900" fill="#ffffff">${u.doorNo}</text>
-            <circle cx="92" cy="92" r="11" fill="#1f2937"/><circle cx="92" cy="92" r="5.5" fill="#94a3b8"/>
-            <circle cx="268" cy="92" r="11" fill="#1f2937"/><circle cx="268" cy="92" r="5.5" fill="#94a3b8"/>
-            <circle cx="339" cy="79" r="3" fill="#e0f2fe"/>
+            <rect x="6" y="102" width="348" height="4" rx="2" fill="rgba(15,23,42,0.22)"/>
+            <!-- Blueprint roof battery fairing (12270 x 3400) in glossy black + red -->
+            <path d="M18,92 L18,22 C20,14 28,11 40,11 L248,11 C282,11 312,14 334,24 L344,34 L344,90 C344,92 341,94 337,94 L24,94 C20,94 18,93 18,92 Z" fill="#0f1115" stroke="#090a0d" stroke-width="1.2"/>
+            <!-- Red lower body skirt rising cleanly at front & rear corners -->
+            <path d="M18,74 L344,74 L344,91 C344,93 341,94 337,94 L24,94 C20,94 18,93 18,91 Z" fill="#c81e1e"/>
+            <path d="M18,74 L28,22 C28,16 34,13 42,13 L252,13 C286,13 314,17 334,26 L332,29 C310,20 282,17 250,17 L34,17 L24,74 Z" fill="#dc2626"/>
+            <path d="M24,74 L344,74" stroke="#f8fafc" stroke-width="1.8" stroke-dasharray="5 5"/>
+            <!-- Side windows matching blueprint -->
+            <rect x="74" y="25" width="46" height="40" rx="1.5" fill="#1e293b"/>
+            <rect x="148" y="25" width="38" height="40" rx="1.5" fill="#1e293b"/>
+            <rect x="192" y="25" width="42" height="40" rx="1.5" fill="#1e293b"/>
+            <rect x="240" y="25" width="42" height="40" rx="1.5" fill="#1e293b"/>
+            <!-- Three double doors (exact blueprint layout) -->
+            <rect x="34" y="25" width="34" height="68" rx="1.5" fill="#111827" stroke="#dc2626" stroke-width="0.9"/>
+            <line x1="51" y1="25" x2="51" y2="93" stroke="#334155" stroke-width="0.9"/>
+            <rect x="122" y="25" width="24" height="68" rx="1.5" fill="#111827" stroke="#dc2626" stroke-width="0.9"/>
+            <line x1="134" y1="25" x2="134" y2="93" stroke="#334155" stroke-width="0.9"/>
+            <rect x="288" y="25" width="34" height="68" rx="1.5" fill="#111827" stroke="#dc2626" stroke-width="0.9"/>
+            <line x1="305" y1="25" x2="305" y2="93" stroke="#334155" stroke-width="0.9"/>
+            <!-- Roof battery trim pod -->
+            <rect x="70" y="8" width="168" height="4" rx="2" fill="#334155"/>
+            <text x="154" y="86" font-size="6.2" font-weight="900" fill="#fee2e2" letter-spacing="0.4">AKIA · EV</text>
+            <text x="292" y="86" font-size="5.6" font-weight="900" fill="#ffffff">${u.doorNo}</text>
+            <circle cx="92" cy="93" r="11" fill="#1f2937"/><circle cx="92" cy="93" r="5.5" fill="#cbd5e1"/><circle cx="92" cy="93" r="2.2" fill="#334155"/>
+            <circle cx="264" cy="93" r="11" fill="#1f2937"/><circle cx="264" cy="93" r="5.5" fill="#cbd5e1"/><circle cx="264" cy="93" r="2.2" fill="#334155"/>
+            <circle cx="339" cy="83" r="2.6" fill="#e0f2fe"/>
+            <rect x="18" y="79" width="4" height="9" rx="1" fill="#ef4444"/>
           `;
-          busFrontSvg.setAttribute('viewBox', '0 0 110 116');
+          busFrontSvg.setAttribute('viewBox', '0 0 110 118');
           busFrontSvg.innerHTML = `
-            <rect x="18" y="99" width="74" height="5" rx="2.5" fill="rgba(15,23,42,0.22)"/>
-            <path d="M18,98 L18,22 C20,10 34,7 55,7 C76,7 90,10 92,22 L92,98 Z" fill="#0f1115" stroke="#090a0d" stroke-width="1.2"/>
-            <path d="M18,68 L92,68 L92,96 C92,98 89,99 86,99 L24,99 C21,99 18,98 18,96 Z" fill="#b91c1c"/>
-            <path d="M22,70 L88,70 L82,81 L28,81 Z" fill="#dc2626"/>
-            <rect x="24" y="16" width="62" height="12" rx="2" fill="#090d12"/>
-            <text x="27" y="25" font-size="8.2" font-weight="900" fill="#ef4444">32</text>
-            <text x="45" y="21.5" font-size="3.9" font-weight="800" fill="#22c55e">CEVATPAŞA</text>
-            <text x="48" y="26" font-size="3.9" font-weight="800" fill="#c084fc">EMİNÖNÜ</text>
-            <rect x="23" y="30" width="64" height="36" rx="2" fill="#1e293b"/>
-            <circle cx="23" cy="14" r="2.2" fill="#e0f2fe"/><circle cx="87" cy="14" r="2.2" fill="#e0f2fe"/>
-            <text x="27" y="62" font-size="5" font-weight="900" fill="#f8fafc">${u.doorNo}</text>
-            <text x="47" y="77" font-size="6.4" font-weight="900" fill="#f8fafc" letter-spacing="0.5">AKIA</text>
-            <circle cx="28" cy="79" r="4.2" fill="#f8fafc"/><circle cx="28" cy="79" r="2.7" fill="#e0f2fe"/>
-            <circle cx="82" cy="79" r="4.2" fill="#f8fafc"/><circle cx="82" cy="79" r="2.7" fill="#e0f2fe"/>
-            <circle cx="26" cy="91" r="2.2" fill="#fef08a"/><circle cx="84" cy="91" r="2.2" fill="#fef08a"/>
-            <rect x="38" y="88" width="34" height="7.5" rx="1" fill="#ffffff" stroke="#111827" stroke-width="0.6"/>
-            <rect x="38" y="88" width="5.5" height="7.5" fill="#1d4ed8"/>
-            <text x="45" y="93.7" font-size="4.4" font-weight="900" fill="#0f172a">${u.plate}</text>
-            <rect x="13" y="26" width="5" height="14" rx="1.5" fill="#111827"/>
-            <rect x="92" y="26" width="5" height="14" rx="1.5" fill="#111827"/>
+            <rect x="18" y="101" width="74" height="5" rx="2.5" fill="rgba(15,23,42,0.22)"/>
+            <!-- Exact blueprint tall rounded front silhouette in RED & GLOSS BLACK -->
+            <path d="M19,99 L19,20 C21,9 32,7 55,7 C78,7 89,9 91,20 L91,99 C91,100.5 89,101.5 86,101.5 L24,101.5 C21,101.5 19,100.5 19,99 Z" fill="#0f1115" stroke="#090a0d" stroke-width="1.2"/>
+            <!-- Full-width gloss black curved windshield -->
+            <path d="M22,18 C24,12 34,10 55,10 C76,10 86,12 88,18 L88,73 L22,73 Z" fill="#181f2a"/>
+            <!-- Top corner LED marker lights & central front camera -->
+            <circle cx="25" cy="14.5" r="2" fill="#e0f2fe"/><circle cx="85" cy="14.5" r="2" fill="#e0f2fe"/>
+            <rect x="52" y="11" width="6" height="3.2" rx="1" fill="#334155"/>
+            <!-- Route 32 LED Matrix -->
+            <rect x="26" y="18" width="58" height="12" rx="1.8" fill="#090d12"/>
+            <text x="29" y="27" font-size="8.2" font-weight="900" fill="#ef4444">32</text>
+            <text x="46" y="23.4" font-size="3.9" font-weight="800" fill="#22c55e">CEVATPAŞA</text>
+            <text x="49" y="27.8" font-size="3.9" font-weight="800" fill="#c084fc">EMİNÖNÜ</text>
+            <!-- Twin wipers -->
+            <line x1="28" y1="73" x2="50" y2="63" stroke="#090a0d" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="82" y1="73" x2="60" y2="63" stroke="#090a0d" stroke-width="1.6" stroke-linecap="round"/>
+            <text x="26" y="65" font-size="4.8" font-weight="900" fill="#f8fafc">${u.doorNo}</text>
+            <!-- Sculpted RED lower bumper (blueprint trapezoid) -->
+            <path d="M19,73 L91,73 L91,99 C91,100.5 89,101.5 86,101.5 L24,101.5 C21,101.5 19,100.5 19,99 Z" fill="#c81e1e"/>
+            <path d="M22,74 L88,74 L79,86 L31,86 Z" fill="#dc2626" stroke="#991b1b" stroke-width="0.6"/>
+            <!-- Slanted white multi-LED headlight pods -->
+            <polygon points="22,75 40,79 38,85 22,82" fill="#e2e8f0" stroke="#475569" stroke-width="0.5"/>
+            <circle cx="27" cy="79.5" r="2.2" fill="#f8fafc"/><circle cx="34" cy="81" r="1.8" fill="#fef08a"/>
+            <polygon points="88,75 70,79 72,85 88,82" fill="#e2e8f0" stroke="#475569" stroke-width="0.5"/>
+            <circle cx="83" cy="79.5" r="2.2" fill="#f8fafc"/><circle cx="76" cy="81" r="1.8" fill="#fef08a"/>
+            <!-- Lower round fog lights -->
+            <circle cx="25" cy="95" r="2.4" fill="#e0f2fe"/><circle cx="85" cy="95" r="2.4" fill="#e0f2fe"/>
+            <!-- Central AKIA emblem & text -->
+            <text x="47.5" y="79" font-size="5.6" font-weight="900" fill="#f8fafc" letter-spacing="0.5">AKIA</text>
+            <circle cx="55" cy="85.5" r="3.4" fill="#e2e8f0" stroke="#475569" stroke-width="0.5"/>
+            <text x="53.1" y="87.3" font-size="4.4" font-weight="900" fill="#0f172a">A</text>
+            <!-- Blue-band TR Plate -->
+            <rect x="38" y="91" width="34" height="7.5" rx="1" fill="#ffffff" stroke="#111827" stroke-width="0.6"/>
+            <rect x="38" y="91" width="5.5" height="7.5" fill="#1d4ed8"/>
+            <text x="45" y="96.7" font-size="4.4" font-weight="900" fill="#0f172a">${u.plate}</text>
+            <!-- Side camera-mirror pods -->
+            <rect x="13" y="21" width="5.5" height="12" rx="1.6" fill="#0f1115"/>
+            <rect x="91.5" y="21" width="5.5" height="12" rx="1.6" fill="#0f1115"/>
           `;
-          busRearSvg.setAttribute('viewBox', '0 0 110 116');
+          busRearSvg.setAttribute('viewBox', '0 0 110 118');
           busRearSvg.innerHTML = `
-            <rect x="18" y="99" width="74" height="5" rx="2.5" fill="rgba(15,23,42,0.22)"/>
-            <path d="M18,98 L18,22 C20,10 34,7 55,7 C76,7 90,10 92,22 L92,98 Z" fill="#0f1115" stroke="#090a0d" stroke-width="1.2"/>
-            <path d="M18,68 L92,68 L92,96 C92,98 89,99 86,99 L24,99 C21,99 18,98 18,96 Z" fill="#b91c1c"/>
-            <rect x="24" y="24" width="62" height="38" rx="3" fill="#1e293b"/>
-            <text x="42" y="45" font-size="5.6" font-weight="900" fill="#38bdf8">EV · 0%</text>
-            <path d="M22,74 L38,70 L38,80 L22,82 Z" fill="#e2e8f0"/>
-            <circle cx="26" cy="76.5" r="2.2" fill="#dc2626"/><circle cx="33" cy="75.5" r="2" fill="#f59e0b"/>
-            <path d="M88,74 L72,70 L72,80 L88,82 Z" fill="#e2e8f0"/>
-            <circle cx="84" cy="76.5" r="2.2" fill="#dc2626"/><circle cx="77" cy="75.5" r="2" fill="#f59e0b"/>
-            <circle cx="55" cy="75" r="4.5" fill="#e2e8f0"/><text x="52.6" y="77.2" font-size="5.6" font-weight="900" fill="#111827">A</text>
-            <text x="68" y="85" font-size="4.2" font-weight="900" fill="#f8fafc">${u.doorNo}</text>
-            <rect x="38" y="88" width="34" height="7.5" rx="1" fill="#ffffff" stroke="#111827" stroke-width="0.6"/>
-            <rect x="38" y="88" width="5.5" height="7.5" fill="#1d4ed8"/>
-            <text x="45" y="93.7" font-size="4.4" font-weight="900" fill="#0f172a">${u.plate}</text>
+            <rect x="18" y="101" width="74" height="5" rx="2.5" fill="rgba(15,23,42,0.22)"/>
+            <!-- Exact blueprint tall rounded rear body in RED + GLOSS BLACK window -->
+            <path d="M19,99 L19,19 C21,10 32,7 55,7 C78,7 89,10 91,19 L91,99 C91,100.5 89,101.5 86,101.5 L24,101.5 C21,101.5 19,100.5 19,99 Z" fill="#c81e1e" stroke="#7f1d1d" stroke-width="1"/>
+            <!-- Top black arch & rear camera pod -->
+            <path d="M22,19 C24,12 34,10 55,10 C76,10 86,12 88,19 L88,24 L22,24 Z" fill="#111827"/>
+            <rect x="51" y="8" width="8" height="4" rx="1.5" fill="#334155"/>
+            <circle cx="25" cy="14" r="1.6" fill="#ef4444"/><circle cx="85" cy="14" r="1.6" fill="#ef4444"/>
+            <!-- Rear dark glass window -->
+            <path d="M25,28 L85,28 L82,58 L28,58 Z" fill="#0f172a" stroke="#1e293b" stroke-width="0.9"/>
+            <rect x="46" y="31" width="18" height="8" rx="1.2" fill="#090d12"/>
+            <text x="50" y="37.2" font-size="6.2" font-weight="900" fill="#ef4444">32</text>
+            <!-- Central round Akia logo -->
+            <circle cx="55" cy="68" r="4.6" fill="#e2e8f0" stroke="#475569" stroke-width="0.6"/>
+            <text x="52.4" y="70.3" font-size="5.8" font-weight="900" fill="#0f172a">A</text>
+            <!-- Exact blueprint silver curved rear fascia bar with triple round tail lamps -->
+            <path d="M20,74 Q55,83 90,74 L90,82 Q55,91 20,82 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="0.6"/>
+            <circle cx="25" cy="77.5" r="2.4" fill="#dc2626"/><circle cx="31" cy="79.2" r="2.2" fill="#f8fafc"/><circle cx="37" cy="80.5" r="2.2" fill="#dc2626"/>
+            <circle cx="85" cy="77.5" r="2.4" fill="#dc2626"/><circle cx="79" cy="79.2" r="2.2" fill="#f8fafc"/><circle cx="73" cy="80.5" r="2.2" fill="#dc2626"/>
+            <!-- Lower bumper reflectors & plate -->
+            <circle cx="25" cy="94" r="2.3" fill="#dc2626"/><circle cx="85" cy="94" r="2.3" fill="#dc2626"/>
+            <text x="67" y="88.5" font-size="4.2" font-weight="900" fill="#ffffff">${u.doorNo}</text>
+            <rect x="38" y="91" width="34" height="7.5" rx="1" fill="#ffffff" stroke="#111827" stroke-width="0.6"/>
+            <rect x="38" y="91" width="5.5" height="7.5" fill="#1d4ed8"/>
+            <text x="45" y="96.7" font-size="4.4" font-weight="900" fill="#0f172a">${u.plate}</text>
           `;
-        } else if (b.id === 'akia_4_ev') {
-          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-            <rect x="6" y="4" width="28" height="32" rx="4" fill="#0f1115" stroke="#334155" stroke-width="0.9"/>
-            <rect x="6" y="23" width="28" height="13" rx="3" fill="#b91c1c"/>
-            <rect x="9" y="7" width="22" height="14" rx="1.5" fill="#1e293b"/>
-            <text x="11" y="12.5" font-size="4.8" font-weight="900" fill="#ef4444">32</text>
-            <circle cx="10.5" cy="29" r="2.2" fill="#e0f2fe"/><circle cx="29.5" cy="29" r="2.2" fill="#e0f2fe"/>
-            <text x="14.5" y="30" font-size="4.5" font-weight="900" fill="#f8fafc">AKIA</text>
-          </svg>`;
-        }
-        if (b.id === 'avancity_cng') {
-            // BredaMenarinibus Avancity CNG: thick 3-spoke black wheel, silver ring + red emblem
-            spokeSvg = `<path d="M22,55 C32,53 45,51 50,51 C55,51 68,53 78,55 L77,63 C66,61 56,60 50,60 C44,60 34,61 23,63 Z" fill="#1e2228"/>
-                        <path d="M40,60 L44,86 L56,86 L60,60 Z" fill="#1e2228"/>
-                        <path d="M36,50 C36,46 42,43 50,43 C58,43 64,46 64,50 L62,67 C62,71 57,74 50,74 C43,74 38,71 38,67 Z" fill="#23272e" stroke="#111418" stroke-width="1"/>
-                        <circle cx="50" cy="57" r="9.2" fill="#d1d5db" stroke="#64748b" stroke-width="0.9"/>
-                        <circle cx="50" cy="57" r="6.8" fill="#1f2329"/>
-                        <path d="M47.8,61 C47.8,57.5 48.2,55.2 50,53.4 C51.2,52.2 52.8,52.5 53.0,53.6 C52.0,54.2 51.6,55.4 52.4,56.5 C51.4,57.3 51.0,59.0 51.4,61 Z" fill="#dc2626"/>
-                        <circle cx="51.6" cy="53.1" r="1.2" fill="#dc2626"/>`;
-          } else if (b.id === 'avancity_cng') {
+        } else if (b.id === 'avancity_cng') {
           return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
             <rect x="6" y="4" width="28" height="32" rx="4" fill="#F5C922" stroke="#1e293b" stroke-width="1"/>
             <rect x="10" y="2" width="20" height="3.5" rx="1.5" fill="#f8fafc"/>
@@ -3287,7 +3347,8 @@
             btn.className = 'fleet-item' + (b.id === state.busId ? ' selected' : '');
             const stars = '★'.repeat(Math.round(b.rating)) + '☆'.repeat(5 - Math.round(b.rating));
             btn.innerHTML = `${miniFrontSvg(b)}<div class="fleet-item-main"><div class="fleet-item-name"><span class="fleet-rank">#${idx + 1}</span>${b.name}</div><div class="fleet-item-spec">${b.units ? b.units.map(u => u.doorNo).join('/') : b.doorNo} · ${b.units ? (b.units.length + ' araç') : b.plate} · ${b.capacity ? b.capacity.split(' ')[0] + ' yolcu' : '12 m solo'}</div><div class="fleet-item-spec" style="color:rgba(245,197,24,0.78);">${b.ratingNote}</div></div><div class="fleet-rating"><span class="fleet-stars">${stars}</span><span class="fleet-score">${b.rating.toFixed(1).replace('.', ',')}/5${b.score ? ` · ${b.score.toFixed(0)}p` : ''}</span></div>`;
-            btn.addEventListener('click', () => { state.busId = b.id; state.busUnitIdx = 0; buildFleetList(); renderBusSideCard(); showToast(`${b.name} (${activeBusUnit(b).doorNo}) seçildi`); });
+            btn.addEventListener('click', () => { state.busId = b.id;
+          if (b.electric) { if (realAudio.rolanti) realAudio.rolanti.pause(); if (rolantiGain && audioCtx) rolantiGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05); } else if (evGain && audioCtx) { evGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05); } state.busUnitIdx = 0; buildFleetList(); renderBusSideCard(); if (busSpecCard.classList.contains('open')) renderBusSpecCard(); showToast(`${b.name} (${activeBusUnit(b).doorNo}) seçildi`); });
             fleetListEl.appendChild(btn);
           });
         }
@@ -3319,9 +3380,19 @@
           idleFade = 0;
           idleRate = 0.92;
           playStarter();
-          ensureGaplessRolanti();
-          if (rolantiBuffer) startGaplessRolantiIfNeeded();
-          else if (realAudio.rolanti && !muted) {
+          if (!currentBus().electric) {
+            ensureGaplessRolanti();
+            if (rolantiBuffer) startGaplessRolantiIfNeeded();
+            else if (realAudio.rolanti && !muted) {
+              realAudio.rolanti.volume = 0;
+              realAudio.rolanti.playbackRate = 0.92;
+              realAudio.rolanti.play().catch(() => {});
+            }
+          } else {
+            if (realAudio.rolanti) realAudio.rolanti.pause();
+            if (rolantiGain && audioCtx) rolantiGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+          }
+          if (false) {
             realAudio.rolanti.volume = 0;
             realAudio.rolanti.playbackRate = 0.92;
             realAudio.rolanti.play().catch(() => {});
@@ -3961,7 +4032,7 @@
           else if (state.speedMs < 0) state.speedMs = Math.min(0, state.speedMs + (state.brake ? cfg.brakeDecel : cfg.drag) * dt);
           if (state.doorOpen) state.speedMs = 0;
         } else if (state.gas && !state.brake) {
-          state.speedMs = state.speedMs < 0 ? Math.min(0, state.speedMs + cfg.brakeDecel * dt) : Math.min(cfg.maxFwdMs, state.speedMs + cfg.accelFwd * dt);
+          const pb = currentBus(), pbAccel = cfg.accelFwd * (pb.accelMult || 1.0), pbMaxMs = Math.min(cfg.maxFwdMs, ((pb.maxKmh || 80) + (state.mode === 'arcade' ? 18 : 0)) / 3.6); state.speedMs = state.speedMs < 0 ? Math.min(0, state.speedMs + cfg.brakeDecel * dt) : Math.min(pbMaxMs, state.speedMs + pbAccel * dt);
         } else if (state.brake && !state.gas) {
           state.speedMs = state.speedMs > 0 ? Math.max(0, state.speedMs - cfg.brakeDecel * dt) : Math.max(cfg.maxRevMs, state.speedMs - cfg.accelRev * dt);
         } else {
@@ -4143,11 +4214,14 @@
             const targetRate = isMoving ? (0.96 + sn * 0.30 + rpm * 0.32 * load) : (state.gas ? 1.06 : 0.92);
             idleRate += (targetRate - idleRate) * Math.min(1, dt * 5.2);
             rolantiSrc.playbackRate.setTargetAtTime(Math.max(0.85, Math.min(1.65, idleRate)), audioCtx.currentTime, 0.05);
-            const targetVol = (0.38 + sn * 0.16 + rpm * 0.24 * load) * idleFade * volSettings.engine;
+            const isEvNow = !!currentBus().electric;
+            updateEvInverter(state.speedMs * 3.6, state.engineOn && !muted);
+            const targetVol = isEvNow ? 0 : (0.38 + sn * 0.16 + rpm * 0.24 * load) * idleFade * volSettings.engine;
             rolantiGain.gain.setTargetAtTime(Math.max(0, Math.min(0.88, targetVol)), audioCtx.currentTime, 0.06);
           }
         } else if (realAudio.rolanti) {
-          if (muted || !state.engineOn) {
+          updateEvInverter(state.speedMs * 3.6, state.engineOn && !muted);
+          if (muted || !state.engineOn || currentBus().electric) {
             idleFade = Math.max(0, idleFade - dt * 4.5);
             realAudio.rolanti.volume = Math.max(0, Math.min(1, idleFade * 0.42));
           } else {
@@ -4188,8 +4262,11 @@
         }
 
         const lookAhead = 14 + (state.speedMs / cfg.maxFwdMs) * 28;
-        state.camX += (busPos.x + Math.cos(busPos.angle) * lookAhead - state.camX) * Math.min(1, dt * 6);
-        state.camY += (busPos.y + Math.sin(busPos.angle) * lookAhead - state.camY) * Math.min(1, dt * 6);
+        if (!state.freeCam) {
+          state.camX += (busPos.x + Math.cos(busPos.angle) * lookAhead - state.camX) * Math.min(1, dt * 6);
+          state.camY += (busPos.y + Math.sin(busPos.angle) * lookAhead - state.camY) * Math.min(1, dt * 6);
+        }
+        if (typeof updateTrafficPassByAudio === 'function') updateTrafficPassByAudio(busPos);
         let dAngle = busPos.angle - state.camAngle;
         while (dAngle > Math.PI) dAngle -= Math.PI * 2;
         while (dAngle < -Math.PI) dAngle += Math.PI * 2;
@@ -4847,7 +4924,7 @@
         };
         if (b36) { b36.classList.toggle('active', ACTIVE_ROUTE_ID === '36'); b36.addEventListener('click', () => applySwitch('36')); }
         if (b32) { b32.classList.toggle('active', ACTIVE_ROUTE_ID === '32'); b32.addEventListener('click', () => applySwitch('32')); }
-        if (!activeRouteFleet().some(b => b.id === state.busId)) { state.busId = activeRouteFleet()[0].id; updateBusCardUI(); }
+        if (!activeRouteFleet().some(b => b.id === state.busId)) { state.busId = activeRouteFleet()[0].id; renderBusSideCard(); }
         const lb = document.getElementById('lineBadge');
         if (lb) lb.textContent = CUR_ROUTE.title;
         const nsn = document.getElementById('nextStopName');
@@ -4865,6 +4942,85 @@
         const fms = document.getElementById('fleetModalSub'); if (fms) fms.textContent = `${CUR_ROUTE.title} hattında aktif çalışan modellerden birini seç. Boyut, renk ve motor`;
         const ss = document.getElementById('statStops');
         if (ss) ss.textContent = `${stops.length}/${stops.length}`;
+      })();
+
+    
+      // ---- Subtle synthetic AI traffic pass-by hum (distance-attenuated) ----
+      let trOsc = null, trGain = null, trFilter = null;
+      function updateTrafficPassByAudio(busPos) {
+        if (!audioCtx || muted) {
+          if (trGain && audioCtx) trGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+          return;
+        }
+        let minD = 999, relSpd = 0;
+        if (typeof oncoming !== 'undefined') {
+          for (let i = 0; i < oncoming.length; i++) {
+            const v = oncoming[i];
+            if (isUluyolOneWay(v.dist)) continue;
+            const vp = getLanePos(v.dist, getOncomingOffset(v.dist));
+            const d = Math.hypot(vp.x - busPos.x, vp.y - busPos.y);
+            if (d < minD) { minD = d; relSpd = Math.abs(v.speed || 10); }
+          }
+        }
+        if (typeof sameLane !== 'undefined') {
+          for (let i = 0; i < sameLane.length; i++) {
+            const v = sameLane[i];
+            const vp = getLanePos(v.dist, v.laneOff || LANE_OFFSET);
+            const d = Math.hypot(vp.x - busPos.x, vp.y - busPos.y);
+            if (d < minD) { minD = d; relSpd = Math.abs(v.speed || 8); }
+          }
+        }
+        const MAX_DIST = 28;
+        if (minD >= MAX_DIST) {
+          if (trGain) trGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.12);
+          return;
+        }
+        if (!trOsc) {
+          trOsc = audioCtx.createOscillator();
+          trOsc.type = 'sawtooth';
+          trFilter = audioCtx.createBiquadFilter();
+          trFilter.type = 'lowpass'; trFilter.frequency.value = 190;
+          trGain = audioCtx.createGain();
+          trGain.gain.value = 0;
+          trOsc.connect(trFilter); trFilter.connect(trGain); trGain.connect(audioCtx.destination);
+          trOsc.start();
+        }
+        const prox = Math.max(0, 1 - minD / MAX_DIST);
+        const vol = prox * prox * 0.038 * Math.max(0.15, volSettings.engine);
+        const freq = 58 + Math.min(48, relSpd * 2.8) + prox * 16;
+        trOsc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.07);
+        trFilter.frequency.setTargetAtTime(140 + prox * 210, audioCtx.currentTime, 0.07);
+        trGain.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.07);
+      }
+
+      // ---- Free Camera (Serbest Kamera) toggle & mouse/touch drag panning ----
+      (function initFreeCam() {
+        state.freeCam = false;
+        const btn = document.getElementById('freeCamToggleBtn');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            state.freeCam = !state.freeCam;
+            btn.classList.toggle('on', state.freeCam);
+            btn.textContent = state.freeCam ? 'Açık' : 'Kapalı';
+            showToast(state.freeCam ? 'Serbest Kamera açık: tutup sürükle' : 'Kamera otobüse döndü');
+          });
+        }
+        let dragging = false, lx = 0, ly = 0;
+        const startDrag = (cx, cy) => { if (!state.freeCam) return; dragging = true; lx = cx; ly = cy; };
+        const moveDrag = (cx, cy) => {
+          if (!dragging || !state.freeCam) return;
+          const z = state.zoom || 6;
+          state.camX -= (cx - lx) / z;
+          state.camY -= (cy - ly) / z;
+          lx = cx; ly = cy;
+        };
+        const endDrag = () => { dragging = false; };
+        canvas.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endDrag);
+        canvas.addEventListener('touchstart', (e) => { if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchmove', (e) => { if (dragging && e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchend', endDrag);
       })();
 
     })();
