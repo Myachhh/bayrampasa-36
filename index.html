@@ -719,6 +719,84 @@
       // ---------- Active Line 36 Fleet ----------
       const FLEET = [
         {
+          id: 'akia_4_ev', name: 'Akia Ultra LF12 IV EV', len: 12.00, wid: 2.55,
+          eng: '240 kW Elektrikli · 0 Emisyon', body: '#B91C1C', roof: '#111827', stripe: '#0F1115',
+          baseFreq: 48, shiftCount: 6, note: '2026 · A-4011 · 34 ROZ 832 · %100 Elektrik',
+          fleetType: 'ÖHO', plate: '34 ROZ 832', doorNo: 'A-4011', year: 2026,
+          operator: 'Özel Halk Otobüsü (32)',
+          lineCount: '1 adet (A-4011)',
+          busType: '12 m solo %100 elektrikli şehir içi otobüs (4. nesil)',
+          dims: '12.000 × 2.550 mm',
+          engFull: 'Elektrikli Motor (Batarya: 350–445 kWh)',
+          power: '240 kW (≈326 BG)',
+          torque: 'Anlık yüksek elektrik torku',
+          emission: 'Sıfır Emisyon (Elektrikli)',
+          fuel: '%100 Elektrik',
+          transmission: 'Otomatik / Direkt Elektrikli',
+          capacity: '≈100 yolcu (solo 12 m)',
+          floor: 'Tam alçak taban · 3 kapı',
+          rating: 4.9, score: 94.9,
+          ratingNote: 'Objektif skor 95/100 · 2026 kırmızı EV, 240 kW, sıfır emisyon & sessiz sürüş',
+          electric: true,
+          detailed: true,
+          routes: ['32'],
+          units: [
+            { doorNo: 'A-4011', plate: '34 ROZ 832', year: 2026 }
+          ]
+        },
+        {
+          id: 'procity_tr_32', name: 'BMC Procity TR', len: 12.09, wid: 2.55,
+          eng: '209 kW · 1.100 Nm · Euro 6', body: '#F6CC24', roof: '#F7F7F5', stripe: '#181A1D',
+          baseFreq: 45, shiftCount: 6, note: '2 adet · B-5229 / B-5245',
+          fleetType: 'İETT', plate: '34 NL 8096', doorNo: 'B-5229', year: 'TR',
+          operator: 'İETT (32)',
+          lineCount: '2 adet (B-5229 · B-5245)',
+          busType: '12 m solo şehir içi otobüs',
+          dims: '12.090 × 2.550 × 3.100 mm',
+          engFull: 'Cummins B6.7 E6E, 6 silindir, 6,7 L',
+          power: '209 kW @ 2100 d/d',
+          torque: '1.100 Nm @ 1000 d/d',
+          emission: 'Euro 6',
+          fuel: 'Dizel',
+          transmission: 'ZF, 6 ileri otomatik',
+          capacity: '103 yolcu (27 oturan + 76 ayakta)',
+          floor: 'Alçak taban',
+          rating: 4.4, score: 67.7,
+          ratingNote: 'Objektif skor 68/100 · Cummins B6.7 E6E, Euro 6, 103 yolcu',
+          detailed: true,
+          routes: ['32'],
+          units: [
+            { doorNo: 'B-5229', plate: '34 NL 8096', year: 'TR' },
+            { doorNo: 'B-5245', plate: '34 NL 8032', year: 'TR' }
+          ]
+        },
+        {
+          id: 'avancity_cng', name: 'Karsan BredaMenarinibus Avancity CNG', len: 11.96, wid: 2.55,
+          eng: '205 kW (279 BG) · CNG', body: '#F5C922', roof: '#F7F7F5', stripe: '#181A1D',
+          baseFreq: 42, shiftCount: 6, note: '3 adet · K-1220 / K-1147 / K-1040',
+          fleetType: 'İETT', plate: '34 TP 6632', doorNo: 'K-1220', year: 2013,
+          operator: 'İETT (32)',
+          lineCount: '3 adet (K-1220 · K-1147 · K-1040)',
+          busType: '12 m solo şehir içi CNG otobüs (Avancity+ L)',
+          dims: '11.960 × 2.550 × 3.373 mm',
+          engFull: 'Mercedes-Benz M 906 LAG (6 silindir CNG)',
+          power: '205 kW (279 BG)',
+          torque: '≈1.000 Nm (M 906 LAG)',
+          emission: 'EEV / Euro 5',
+          fuel: 'CNG (Doğalgaz)',
+          capacity: '100–102 yolcu',
+          floor: 'Tam alçak taban · 3 kapı',
+          rating: 4.1, score: 55.3,
+          ratingNote: 'Objektif skor 55/100 · 2013 CNG solo klasik, K-1040/1147/1220',
+          detailed: true,
+          routes: ['32'],
+          units: [
+            { doorNo: 'K-1220', plate: '34 TP 6632', year: 2013 },
+            { doorNo: 'K-1147', plate: '34 TN 5951', year: 2013 },
+            { doorNo: 'K-1040', plate: '34 TP 5553', year: 2013 }
+          ]
+        },
+        {
           id: 'akia_3', name: 'Akia Ultra LF12 III', len: 12.00, wid: 2.55,
           eng: '210 kW (≈286 BG) · Euro 6', body: '#F5C922', roof: '#F7F7F5', stripe: '#181A1D',
           baseFreq: 44, shiftCount: 6, note: '2 adet · A-3050 / A-3147',
@@ -1554,6 +1632,7 @@
       const smokePuffs = [];
       let smokeTimer = 0;
       function spawnExhaust(busPos, angle, bus, intensity) {
+        if (bus && bus.electric) return;
         const ex = busPos.x + Math.cos(angle) * (-bus.len * 0.51) + Math.sin(angle) * (-bus.wid * 0.34);
         const ey = busPos.y + Math.sin(angle) * (-bus.len * 0.51) - Math.cos(angle) * (-bus.wid * 0.34);
         const count = intensity > 0.75 ? 2 : 1;
@@ -1690,7 +1769,7 @@
         busCardEng.textContent = b.eng;
         const wSvg = document.getElementById('steerWheelSvg');
         if (wSvg) {
-          if (b.id === 'procity_tr') {
+          if ((b.id === 'procity_tr' || b.id === 'procity_tr_32')) {
             // BMC Procity TR+ flat-bottom D-shape wheel with bright silver/white vertical U-trim! (image_84fe74.png)
             wSvg.innerHTML = `
               <path d="M22 86 A54 54 0 1 1 118 86 L108 112 Q70 120 32 112 Z" fill="none" stroke="#1D2026" stroke-width="14" stroke-linejoin="round"/>
@@ -1711,7 +1790,103 @@
               <path d="M44 56 Q70 50 96 56 L92 86 Q70 90 48 86 Z" fill="#262B33" stroke="#15181C" stroke-width="1.6"/>
               <rect x="52" y="61" width="36" height="17" rx="3" fill="#181C21" stroke="#4B5563" stroke-width="1" stroke-dasharray="2,1"/>
               <text x="70" y="72.5" font-size="7.5" font-weight="900" fill="#E2E8F0" text-anchor="middle" letter-spacing="0.6">BMC</text>`;
-          } else if ((b.id === 'akia' || b.id === 'akia_3')) {
+          } else if (b.id === 'akia_4_ev') {
+          const u = activeBusUnit(b);
+          busSideSvg.classList.add('conecto-tall');
+          busSideSvg.setAttribute('viewBox', '0 0 360 116');
+          busSideSvg.innerHTML = `
+            <rect x="6" y="102" width="348" height="4" rx="2" fill="rgba(15,23,42,0.2)"/>
+            <path d="M18,90 L18,30 C24,14 58,10 112,10 L272,10 C316,10 338,18 344,36 L344,90 Z" fill="#0f1115" stroke="#090a0d" stroke-width="1.2"/>
+            <path d="M18,64 L344,64 L344,92 L18,92 Z" fill="#b91c1c"/>
+            <path d="M74,10 L248,10 C258,10 264,17 254,19 L68,19 C60,17 64,10 74,10 Z" fill="#1f242d"/>
+            <rect x="26" y="25" width="48" height="34" rx="2" fill="#1e293b"/>
+            <rect x="82" y="25" width="46" height="34" rx="2" fill="#1e293b"/>
+            <rect x="136" y="25" width="54" height="34" rx="2" fill="#1e293b"/>
+            <rect x="198" y="25" width="46" height="34" rx="2" fill="#1e293b"/>
+            <rect x="252" y="25" width="44" height="34" rx="2" fill="#1e293b"/>
+            <rect x="304" y="25" width="34" height="34" rx="2" fill="#1e293b"/>
+            <path d="M18,64 L344,64" stroke="#f8fafc" stroke-width="2" stroke-dasharray="5 5"/>
+            <rect x="44" y="25" width="22" height="65" rx="2" fill="rgba(9,13,18,0.6)" stroke="#dc2626" stroke-width="0.9"/>
+            <rect x="168" y="25" width="24" height="65" rx="2" fill="rgba(9,13,18,0.6)" stroke="#dc2626" stroke-width="0.9"/>
+            <rect x="296" y="25" width="22" height="65" rx="2" fill="rgba(9,13,18,0.6)" stroke="#dc2626" stroke-width="0.9"/>
+            <text x="116" y="77" font-size="6.4" font-weight="900" fill="#fef2f2" letter-spacing="0.4">ELECTRIC</text>
+            <text x="314" y="78" font-size="6.4" font-weight="900" fill="#ffffff">${u.doorNo}</text>
+            <circle cx="92" cy="92" r="11" fill="#1f2937"/><circle cx="92" cy="92" r="5.5" fill="#94a3b8"/>
+            <circle cx="268" cy="92" r="11" fill="#1f2937"/><circle cx="268" cy="92" r="5.5" fill="#94a3b8"/>
+            <circle cx="339" cy="79" r="3" fill="#e0f2fe"/>
+          `;
+          busFrontSvg.setAttribute('viewBox', '0 0 110 116');
+          busFrontSvg.innerHTML = `
+            <rect x="18" y="99" width="74" height="5" rx="2.5" fill="rgba(15,23,42,0.22)"/>
+            <path d="M18,98 L18,22 C20,10 34,7 55,7 C76,7 90,10 92,22 L92,98 Z" fill="#0f1115" stroke="#090a0d" stroke-width="1.2"/>
+            <path d="M18,68 L92,68 L92,96 C92,98 89,99 86,99 L24,99 C21,99 18,98 18,96 Z" fill="#b91c1c"/>
+            <path d="M22,70 L88,70 L82,81 L28,81 Z" fill="#dc2626"/>
+            <rect x="24" y="16" width="62" height="12" rx="2" fill="#090d12"/>
+            <text x="27" y="25" font-size="8.2" font-weight="900" fill="#ef4444">32</text>
+            <text x="45" y="21.5" font-size="3.9" font-weight="800" fill="#22c55e">CEVATPAŞA</text>
+            <text x="48" y="26" font-size="3.9" font-weight="800" fill="#c084fc">EMİNÖNÜ</text>
+            <rect x="23" y="30" width="64" height="36" rx="2" fill="#1e293b"/>
+            <circle cx="23" cy="14" r="2.2" fill="#e0f2fe"/><circle cx="87" cy="14" r="2.2" fill="#e0f2fe"/>
+            <text x="27" y="62" font-size="5" font-weight="900" fill="#f8fafc">${u.doorNo}</text>
+            <text x="47" y="77" font-size="6.4" font-weight="900" fill="#f8fafc" letter-spacing="0.5">AKIA</text>
+            <circle cx="28" cy="79" r="4.2" fill="#f8fafc"/><circle cx="28" cy="79" r="2.7" fill="#e0f2fe"/>
+            <circle cx="82" cy="79" r="4.2" fill="#f8fafc"/><circle cx="82" cy="79" r="2.7" fill="#e0f2fe"/>
+            <circle cx="26" cy="91" r="2.2" fill="#fef08a"/><circle cx="84" cy="91" r="2.2" fill="#fef08a"/>
+            <rect x="38" y="88" width="34" height="7.5" rx="1" fill="#ffffff" stroke="#111827" stroke-width="0.6"/>
+            <rect x="38" y="88" width="5.5" height="7.5" fill="#1d4ed8"/>
+            <text x="45" y="93.7" font-size="4.4" font-weight="900" fill="#0f172a">${u.plate}</text>
+            <rect x="13" y="26" width="5" height="14" rx="1.5" fill="#111827"/>
+            <rect x="92" y="26" width="5" height="14" rx="1.5" fill="#111827"/>
+          `;
+          busRearSvg.setAttribute('viewBox', '0 0 110 116');
+          busRearSvg.innerHTML = `
+            <rect x="18" y="99" width="74" height="5" rx="2.5" fill="rgba(15,23,42,0.22)"/>
+            <path d="M18,98 L18,22 C20,10 34,7 55,7 C76,7 90,10 92,22 L92,98 Z" fill="#0f1115" stroke="#090a0d" stroke-width="1.2"/>
+            <path d="M18,68 L92,68 L92,96 C92,98 89,99 86,99 L24,99 C21,99 18,98 18,96 Z" fill="#b91c1c"/>
+            <rect x="24" y="24" width="62" height="38" rx="3" fill="#1e293b"/>
+            <text x="42" y="45" font-size="5.6" font-weight="900" fill="#38bdf8">EV · 0%</text>
+            <path d="M22,74 L38,70 L38,80 L22,82 Z" fill="#e2e8f0"/>
+            <circle cx="26" cy="76.5" r="2.2" fill="#dc2626"/><circle cx="33" cy="75.5" r="2" fill="#f59e0b"/>
+            <path d="M88,74 L72,70 L72,80 L88,82 Z" fill="#e2e8f0"/>
+            <circle cx="84" cy="76.5" r="2.2" fill="#dc2626"/><circle cx="77" cy="75.5" r="2" fill="#f59e0b"/>
+            <circle cx="55" cy="75" r="4.5" fill="#e2e8f0"/><text x="52.6" y="77.2" font-size="5.6" font-weight="900" fill="#111827">A</text>
+            <text x="68" y="85" font-size="4.2" font-weight="900" fill="#f8fafc">${u.doorNo}</text>
+            <rect x="38" y="88" width="34" height="7.5" rx="1" fill="#ffffff" stroke="#111827" stroke-width="0.6"/>
+            <rect x="38" y="88" width="5.5" height="7.5" fill="#1d4ed8"/>
+            <text x="45" y="93.7" font-size="4.4" font-weight="900" fill="#0f172a">${u.plate}</text>
+          `;
+        } else if (b.id === 'akia_4_ev') {
+          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="4" width="28" height="32" rx="4" fill="#0f1115" stroke="#334155" stroke-width="0.9"/>
+            <rect x="6" y="23" width="28" height="13" rx="3" fill="#b91c1c"/>
+            <rect x="9" y="7" width="22" height="14" rx="1.5" fill="#1e293b"/>
+            <text x="11" y="12.5" font-size="4.8" font-weight="900" fill="#ef4444">32</text>
+            <circle cx="10.5" cy="29" r="2.2" fill="#e0f2fe"/><circle cx="29.5" cy="29" r="2.2" fill="#e0f2fe"/>
+            <text x="14.5" y="30" font-size="4.5" font-weight="900" fill="#f8fafc">AKIA</text>
+          </svg>`;
+        }
+        if (b.id === 'avancity_cng') {
+            // BredaMenarinibus Avancity CNG: thick 3-spoke black wheel, silver ring + red emblem
+            spokeSvg = `<path d="M22,55 C32,53 45,51 50,51 C55,51 68,53 78,55 L77,63 C66,61 56,60 50,60 C44,60 34,61 23,63 Z" fill="#1e2228"/>
+                        <path d="M40,60 L44,86 L56,86 L60,60 Z" fill="#1e2228"/>
+                        <path d="M36,50 C36,46 42,43 50,43 C58,43 64,46 64,50 L62,67 C62,71 57,74 50,74 C43,74 38,71 38,67 Z" fill="#23272e" stroke="#111418" stroke-width="1"/>
+                        <circle cx="50" cy="57" r="9.2" fill="#d1d5db" stroke="#64748b" stroke-width="0.9"/>
+                        <circle cx="50" cy="57" r="6.8" fill="#1f2329"/>
+                        <path d="M47.8,61 C47.8,57.5 48.2,55.2 50,53.4 C51.2,52.2 52.8,52.5 53.0,53.6 C52.0,54.2 51.6,55.4 52.4,56.5 C51.4,57.3 51.0,59.0 51.4,61 Z" fill="#dc2626"/>
+                        <circle cx="51.6" cy="53.1" r="1.2" fill="#dc2626"/>`;
+          } else if (b.id === 'avancity_cng') {
+          return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="4" width="28" height="32" rx="4" fill="#F5C922" stroke="#1e293b" stroke-width="1"/>
+            <rect x="10" y="2" width="20" height="3.5" rx="1.5" fill="#f8fafc"/>
+            <rect x="8" y="6" width="24" height="17" rx="2" fill="#111827"/>
+            <text x="10" y="12" font-size="5" font-weight="900" fill="#ef4444">32</text>
+            <circle cx="20" cy="27" r="2.6" fill="#dc2626"/>
+            <rect x="8" y="24" width="5" height="10" rx="1" fill="#9ca3af"/>
+            <rect x="27" y="24" width="5" height="10" rx="1" fill="#9ca3af"/>
+            <circle cx="10.5" cy="29" r="1.4" fill="#fef08a"/><circle cx="29.5" cy="29" r="1.4" fill="#fef08a"/>
+          </svg>`;
+        }
+        if ((b.id === 'akia' || b.id === 'akia_3')) {
             // Akia Ultra LF12 I: thick 3-spoke, silver accents on horizontal spokes, round A emblem (image_84fb4e.jpg)
             wSvg.innerHTML = `
               <circle cx="70" cy="70" r="55" fill="none" stroke="#1C1F24" stroke-width="15"/>
@@ -2227,6 +2402,81 @@
               <text x="17.1" y="51.4" font-size="1.9" font-weight="900" fill="#FFFFFF" text-anchor="middle">TR</text>
               <text x="28.6" y="51" font-size="2.95" font-weight="900" fill="#111111" text-anchor="middle">34 HO 1366</text>
             </g>
+          `;
+        } else if (b.id === 'avancity_cng') {
+          const u = activeBusUnit(b);
+          busSideSvg.classList.add('conecto-tall');
+          busSideSvg.setAttribute('viewBox', '0 0 360 116');
+          busSideSvg.innerHTML = `
+            <rect x="6" y="102" width="348" height="4" rx="2" fill="rgba(15,23,42,0.18)"/>
+            <rect x="16" y="20" width="328" height="72" rx="8" fill="#F5C922" stroke="#181A1D" stroke-width="1.3"/>
+            <path d="M78,20 L252,20 C258,20 262,10 248,9 L96,9 C80,10 74,16 78,20 Z" fill="#F8FAFC" stroke="#cbd5e1" stroke-width="1"/>
+            <rect x="20" y="22" width="320" height="36" rx="4" fill="#111827"/>
+            <rect x="26" y="26" width="54" height="29" rx="2" fill="#1e293b"/>
+            <rect x="86" y="26" width="44" height="29" rx="2" fill="#1e293b"/>
+            <rect x="136" y="26" width="56" height="29" rx="2" fill="#1e293b"/>
+            <rect x="198" y="26" width="44" height="29" rx="2" fill="#1e293b"/>
+            <rect x="248" y="26" width="46" height="29" rx="2" fill="#1e293b"/>
+            <rect x="300" y="26" width="36" height="29" rx="2" fill="#1e293b"/>
+            <rect x="16" y="58" width="328" height="5" fill="#F5C922"/>
+            <path d="M16,58 L344,58" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5 5"/>
+            <rect x="44" y="26" width="22" height="63" rx="2" fill="rgba(15,23,42,0.5)" stroke="#F5C922" stroke-width="0.9"/>
+            <rect x="166" y="26" width="24" height="63" rx="2" fill="rgba(15,23,42,0.5)" stroke="#F5C922" stroke-width="0.9"/>
+            <rect x="292" y="26" width="22" height="63" rx="2" fill="rgba(15,23,42,0.5)" stroke="#F5C922" stroke-width="0.9"/>
+            <text x="122" y="75" font-size="7" font-weight="800" fill="#1e293b">İETT</text>
+            <text x="318" y="75" font-size="6.4" font-weight="800" fill="#0f172a">${u.doorNo}</text>
+            <rect x="316" y="61" width="16" height="10" rx="1.5" fill="#111827"/>
+            <text x="318" y="69" font-size="6" font-weight="900" fill="#ef4444">32</text>
+            <circle cx="92" cy="92" r="11" fill="#1f2937"/><circle cx="92" cy="92" r="5.5" fill="#94a3b8"/>
+            <circle cx="268" cy="92" r="11" fill="#1f2937"/><circle cx="268" cy="92" r="5.5" fill="#94a3b8"/>
+            <polygon points="334,76 344,76 344,83 334,83" fill="#fef08a"/>
+            <rect x="16" y="73" width="5" height="12" rx="1" fill="#ef4444"/>
+          `;
+          busFrontSvg.setAttribute('viewBox', '0 0 110 116');
+          busFrontSvg.innerHTML = `
+            <rect x="18" y="99" width="74" height="5" rx="2.5" fill="rgba(15,23,42,0.2)"/>
+            <rect x="20" y="14" width="70" height="86" rx="8" fill="#F5C922" stroke="#181A1D" stroke-width="1.2"/>
+            <path d="M26,14 L84,14 C86,8 78,6 55,6 C32,6 24,8 26,14 Z" fill="#F8FAFC" stroke="#cbd5e1" stroke-width="0.9"/>
+            <rect x="24" y="16" width="62" height="50" rx="4" fill="#111827"/>
+            <rect x="28" y="20" width="18" height="11" rx="1.5" fill="#090d12"/>
+            <text x="31" y="28.5" font-size="8.2" font-weight="900" fill="#ef4444">32</text>
+            <rect x="48" y="20" width="34" height="11" rx="1.5" fill="#090d12"/>
+            <text x="50" y="24.8" font-size="3.9" font-weight="800" fill="#22c55e">CEVATPAŞA</text>
+            <text x="53" y="29.4" font-size="3.9" font-weight="800" fill="#c084fc">EMİNÖNÜ</text>
+            <rect x="27" y="33" width="56" height="30" rx="2" fill="#1e293b"/>
+            <polygon points="24,66 39,66 39,93 26,93" fill="#9ca3af" stroke="#475569" stroke-width="0.7"/>
+            <circle cx="30" cy="72" r="2.6" fill="#fef3c7"/><circle cx="34" cy="79" r="2.6" fill="#f8fafc"/><circle cx="34" cy="86" r="2.6" fill="#fef08a"/>
+            <polygon points="86,66 71,66 71,93 84,93" fill="#9ca3af" stroke="#475569" stroke-width="0.7"/>
+            <circle cx="80" cy="72" r="2.6" fill="#fef3c7"/><circle cx="76" cy="79" r="2.6" fill="#f8fafc"/><circle cx="76" cy="86" r="2.6" fill="#fef08a"/>
+            <circle cx="55" cy="75" r="5" fill="#dc2626" stroke="#f8fafc" stroke-width="0.8"/>
+            <text x="66" y="71" font-size="4.6" font-weight="900" fill="#111827">${u.doorNo}</text>
+            <polygon points="69,75 74,78 69,81 64,78" fill="#16a34a" stroke="#f8fafc" stroke-width="0.4"/>
+            <text x="66.5" y="79.2" font-size="2.6" font-weight="800" fill="#ffffff">CNG</text>
+            <text x="41" y="84" font-size="4.2" font-weight="900" fill="#1e3a8a">İETT</text>
+            <rect x="38" y="88" width="34" height="7.5" rx="1" fill="#ffffff" stroke="#111827" stroke-width="0.6"/>
+            <rect x="38" y="88" width="5.5" height="7.5" fill="#1d4ed8"/>
+            <text x="45" y="93.7" font-size="4.4" font-weight="900" fill="#0f172a">${u.plate}</text>
+            <rect x="13" y="25" width="7" height="17" rx="2" fill="#111827"/>
+            <rect x="90" y="25" width="7" height="17" rx="2" fill="#111827"/>
+          `;
+          busRearSvg.setAttribute('viewBox', '0 0 110 116');
+          busRearSvg.innerHTML = `
+            <rect x="18" y="99" width="74" height="5" rx="2.5" fill="rgba(15,23,42,0.2)"/>
+            <rect x="20" y="14" width="70" height="86" rx="8" fill="#F5C922" stroke="#181A1D" stroke-width="1.2"/>
+            <rect x="24" y="16" width="62" height="48" rx="4" fill="#111827"/>
+            <rect x="44" y="19" width="22" height="10" rx="1.5" fill="#090d12"/>
+            <text x="49" y="27" font-size="7.2" font-weight="900" fill="#f97316">32</text>
+            <rect x="28" y="34" width="54" height="26" rx="2" fill="#1e293b"/>
+            <rect x="21" y="65" width="10" height="28" rx="2" fill="#9ca3af"/>
+            <circle cx="26" cy="70" r="2.8" fill="#dc2626"/><circle cx="26" cy="79" r="2.8" fill="#f59e0b"/><circle cx="26" cy="88" r="2.8" fill="#dc2626"/>
+            <rect x="79" y="65" width="10" height="28" rx="2" fill="#9ca3af"/>
+            <circle cx="84" cy="70" r="2.8" fill="#dc2626"/><circle cx="84" cy="79" r="2.8" fill="#f59e0b"/><circle cx="84" cy="88" r="2.8" fill="#dc2626"/>
+            <circle cx="55" cy="74" r="4.8" fill="#dc2626" stroke="#f8fafc" stroke-width="0.8"/>
+            <text x="34" y="81" font-size="4.4" font-weight="900" fill="#1e3a8a">İETT</text>
+            <text x="64" y="81" font-size="4.2" font-weight="900" fill="#111827">${u.doorNo}</text>
+            <rect x="38" y="88" width="34" height="7.5" rx="1" fill="#ffffff" stroke="#111827" stroke-width="0.6"/>
+            <rect x="38" y="88" width="5.5" height="7.5" fill="#1d4ed8"/>
+            <text x="45" y="93.7" font-size="4.4" font-weight="900" fill="#0f172a">${u.plate}</text>
           `;
         } else if ((b.id === 'akia' || b.id === 'akia_3')) {
           const u = activeBusUnit(b);
@@ -2759,11 +3009,11 @@
               <text x="28.6" y="50" font-size="2.95" font-weight="900" fill="#111111" text-anchor="middle">${u.plate}</text>
             </g>
           `;
-        } else if (b.id === 'procity' || b.id === 'procity_tr') {
+        } else if (b.id === 'procity' || (b.id === 'procity_tr' || b.id === 'procity_tr_32')) {
           busSideSvg.classList.add('conecto-tall');
           busSideSvg.setAttribute('viewBox', '0 0 220 116');
           const u = activeBusUnit(b);
-          const isTr = b.id === 'procity_tr';
+          const isTr = (b.id === 'procity_tr' || b.id === 'procity_tr_32');
           const beam = (isNight && state.engineOn) ? `<polygon points="205,37 220,31 220,46 205,41" fill="rgba(255,232,163,0.45)"/>` : '';
           const frontGlow = (isNight && state.engineOn) ? 'rgba(255,248,210,0.95)' : '#FFFFFF';
           const rearGlow = brakeActive ? '#FF3B30' : '#C92420';
@@ -2962,7 +3212,7 @@
             <rect x="13" y="31" width="2.2" height="3.2" fill="#0B4EA2"/>
           </svg>`;
         }
-        if (b.id === 'procity_tr') {
+        if ((b.id === 'procity_tr' || b.id === 'procity_tr_32')) {
           return `<svg class="fleet-front-thumb" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
             <rect x="4" y="3" width="32" height="33" rx="4" fill="#F8F8F6" stroke="#181818" stroke-width="1"/>
             <rect x="6" y="5" width="28" height="14" rx="2" fill="#171C22"/>
@@ -4350,6 +4600,16 @@
           // Small round rear vent pod + left cooling louver strip
           ctx.fillStyle = '#EAEAE7'; ctx.beginPath(); ctx.arc(-bus.len * 0.39, -0.35, 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#14161A'; ctx.fillRect(-bus.len * 0.42, -bus.wid * 0.488, 1.15, 0.14);
+        } else if (bus.id === 'akia_4_ev') {
+          ctx.fillStyle = '#B91C1C'; drawRR(-bus.len / 2, -bus.wid / 2, bus.len, bus.wid, 0.62); ctx.fill();
+          ctx.fillStyle = '#0F1115'; drawRR(-bus.len / 2 + 0.18, -bus.wid / 2 + 0.14, bus.len - 0.36, bus.wid - 0.28, 0.50); ctx.fill();
+          ctx.fillStyle = '#1E293B'; drawRR(-bus.len * 0.28, -bus.wid * 0.34, bus.len * 0.58, bus.wid * 0.68, 0.28); ctx.fill();
+          ctx.fillStyle = '#334155'; drawRR(-bus.len * 0.18, -bus.wid * 0.22, bus.len * 0.36, bus.wid * 0.44, 0.16); ctx.fill();
+        } else if (bus.id === 'avancity_cng') {
+          ctx.fillStyle = '#F5C922'; drawRR(-bus.len / 2, -bus.wid / 2, bus.len, bus.wid, 0.56); ctx.fill();
+          ctx.fillStyle = '#F8FAFC'; drawRR(-bus.len / 2 + 0.35, -bus.wid / 2 + 0.16, bus.len - 0.7, bus.wid - 0.32, 0.42); ctx.fill();
+          ctx.fillStyle = '#e2e8f0'; drawRR(-bus.len * 0.24, -bus.wid * 0.34, bus.len * 0.50, bus.wid * 0.68, 0.28); ctx.fill();
+          ctx.fillStyle = '#f8fafc'; drawRR(-bus.len * 0.20, -bus.wid * 0.28, bus.len * 0.42, bus.wid * 0.56, 0.22); ctx.fill();
         } else if ((bus.id === 'akia' || bus.id === 'akia_3')) {
           ctx.fillStyle = '#F5C922'; drawRR(-bus.len / 2, -bus.wid / 2, bus.len, bus.wid, 0.54); ctx.fill();
           ctx.strokeStyle = '#1E1A17'; ctx.lineWidth = 0.08; ctx.stroke();
@@ -4393,7 +4653,7 @@
           ctx.fillStyle = '#1B1F24'; ctx.strokeStyle = '#0F1114'; ctx.lineWidth = 0.07;
           drawRR(-bus.len * 0.46, -bus.wid * 0.38, 2.05, bus.wid * 0.76, 0.26); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#383C42'; drawRR(-bus.len * 0.42, -bus.wid * 0.24, 1.15, bus.wid * 0.48, 0.16); ctx.fill();
-        } else if (bus.id === 'procity' || bus.id === 'procity_tr') {
+        } else if (bus.id === 'procity' || (bus.id === 'procity_tr' || bus.id === 'procity_tr_32')) {
           ctx.fillStyle = '#F6CC24'; drawRR(-bus.len / 2, -bus.wid / 2, bus.len, bus.wid, 0.48); ctx.fill();
           ctx.strokeStyle = '#1E1A17'; ctx.lineWidth = 0.08; ctx.stroke();
           ctx.fillStyle = '#15181C'; drawRR(-bus.len * 0.47, -bus.wid * 0.485, bus.len * 0.94, bus.wid * 0.97, 0.30); ctx.fill();
@@ -4408,7 +4668,7 @@
           ctx.fillStyle = '#FFB020'; ctx.fillRect(bus.len * 0.44, -0.45, 0.11, 0.90);
           ctx.fillStyle = '#EFEFED'; ctx.strokeStyle = '#B8BDC2'; ctx.lineWidth = 0.06;
           drawRR(-bus.len * 0.06, -bus.wid * 0.34, 3.0, bus.wid * 0.68, 0.34); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = bus.id === 'procity_tr' ? '#1E2228' : '#E5E7EB';
+          ctx.fillStyle = (bus.id === 'procity_tr' || bus.id === 'procity_tr_32') ? '#1E2228' : '#E5E7EB';
           drawRR(-bus.len * 0.43, -bus.wid * 0.32, 1.75, bus.wid * 0.64, 0.24); ctx.fill(); ctx.stroke();
         } else if (bus.id === 'kent_lf') {
           ctx.fillStyle = '#F6CC24'; drawRR(-bus.len / 2, -bus.wid / 2, bus.len, bus.wid, 0.50); ctx.fill();
